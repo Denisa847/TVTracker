@@ -1,0 +1,186 @@
+.realtime-demo-page {
+  min-height: 100vh;
+  background-size: cover;
+  background-position: center;
+  padding: 40px 24px;
+  color: white;
+}
+
+.realtime-demo-overlay {
+  max-width: 1300px;
+  margin: 0 auto;
+  background: rgba(32, 7, 49, 0.322);
+  box-shadow: 0 0 25px rgba(0, 0, 0, 0.4);
+  padding: 28px;
+}
+
+.realtime-demo-title {
+  text-align: center;
+  font-size: 34px;
+  margin-bottom: 20px;
+}
+
+.realtime-demo-status {
+  text-align: center;
+  margin-bottom: 18px;
+  font-size: 15px;
+}
+
+.realtime-demo-controls {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.realtime-demo-controls button,
+.realtime-add-btn,
+.realtime-table button {
+  padding: 10px 14px;
+  border: none;
+  border-radius: 6px;
+  background: white;
+  color: black;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.realtime-demo-controls button:disabled,
+.realtime-pagination button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.realtime-demo-controls button:hover,
+.realtime-add-btn:hover,
+.realtime-table button:hover,
+.realtime-pagination button:hover {
+  opacity: 0.9;
+}
+
+.realtime-message {
+  text-align: center;
+  margin-bottom: 16px;
+  color: #ffd369;
+}
+
+.realtime-top-layout {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.realtime-card {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 18px;
+  box-shadow: 0 0 18px rgba(0, 0, 0, 0.2);
+}
+
+.realtime-card h2 {
+  margin-top: 0;
+  margin-bottom: 16px;
+  font-size: 22px;
+}
+
+.realtime-table-wrapper {
+  overflow-x: auto;
+}
+
+.realtime-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.realtime-table th,
+.realtime-table td {
+  text-align: left;
+  padding: 10px 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.realtime-table th {
+  font-size: 14px;
+  color: #ffd369;
+}
+
+.realtime-table tr {
+  transition: background 0.2s ease;
+}
+
+.realtime-table tr:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.realtime-table tr.selected-row {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.realtime-pagination {
+  margin-top: 16px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+
+.realtime-pagination button {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 6px;
+  background: white;
+  color: black;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.realtime-add-wrapper {
+  margin-top: 16px;
+  text-align: right;
+}
+
+.realtime-detail p {
+  margin: 10px 0;
+  line-height: 1.5;
+}
+
+.realtime-charts-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.realtime-empty {
+  text-align: center;
+  color: #f1f1f1;
+}
+
+@media (max-width: 980px) {
+  .realtime-top-layout,
+  .realtime-charts-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .realtime-add-wrapper {
+    text-align: center;
+  }
+}
+
+@media (max-width: 600px) {
+  .realtime-demo-overlay {
+    padding: 18px;
+  }
+
+  .realtime-demo-title {
+    font-size: 28px;
+  }
+
+  .realtime-table th,
+  .realtime-table td {
+    font-size: 13px;
+    padding: 8px 6px;
+  }
+}

@@ -1,0 +1,299 @@
+html,
+body,
+#root {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.watchlist-page {
+  min-height: 100vh;
+  width: 100%;
+  padding: 24px 24px 30px;
+  box-sizing: border-box;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
+  color: white;
+}
+
+
+.watchlist-header {
+  max-width: 900px;
+  margin: 0 auto 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.watchlist-table {
+  width: 100%;
+  margin: 0;
+  background: rgba(20, 20, 20, 0.88);
+}
+
+
+.table-wrapper {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.watchlist-table {
+  width: 100%;
+  min-width: 420px;
+  margin: 0 auto;
+  border-collapse: collapse;
+  background: rgba(15, 15, 15, 0.72);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+/* .watchlist-title {
+  text-align: center;
+  margin: 0 0 30px;
+  font-size: 56px;
+  font-weight: bold;
+} */
+
+.watchlist-title {
+  text-align: center;
+  margin: 0;
+  font-size: 4rem;
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+
+.watchlist-table th,
+.watchlist-table td {
+  text-align: center;
+  padding: 16px 18px;
+}
+
+
+.watchlist-table th {
+  background-color: rgba(70, 70, 70, 0.92);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.watchlist-table td {
+  font-size: 17px;
+}
+
+.watchlist-table tr {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.watchlist-table button {
+  padding: 7px 14px;
+  background: #222;
+  border: none;
+  cursor: pointer;
+  color: #e9e9e9;
+  
+}
+
+
+.watchlist-footer {
+  width: 100%;
+  max-width: 1180px;
+  margin: 10px auto 0;
+  display: flex;
+  justify-content: center;
+  align-items: center; 
+
+
+  position: relative;
+
+
+}
+
+
+
+
+.page-controls {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 17px;
+  justify-self: center;
+}
+
+.add-btn {
+  position: absolute;
+  right: 24px;
+  padding: 8px 14px;
+  background: #c6c2c2;
+  border: none;
+  cursor: pointer;
+  color: black;
+
+}
+
+.watchlist-image {
+  width: 70px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 6px;
+  display: block;
+  margin: 0 auto;
+}
+
+.empty-message {
+  text-align: center;
+  padding: 20px;
+  color: white;
+  font-size: 18px;
+}
+
+.view-btn,
+.add-btn {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.view-btn:hover,
+.add-btn:hover {
+  transform: scale(1.05);
+  transition: 0.2s;
+}
+
+/* 
+.stats-top-btn {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 8px 14px;
+  background: #bfbfbf;
+  border: none;
+  cursor: pointer;
+  color: #222;
+  font-weight: bold;
+}
+
+.stats-top-btn:hover {
+  transform: scale(1.05);
+  transition: 0.2s;
+}
+ */
+.watchlist-header {
+  max-width: 900px;
+  margin: 0 auto 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.watchlist-title {
+  text-align: center;
+  margin: 0;
+  font-size: 56px;
+  font-weight: bold;
+}
+
+
+
+/* .stats-top-btn {
+  padding: 9px 14px;
+  border: none;
+  border-radius: 10px;
+  background: #d0cdcd;
+  color: #222;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  min-width: 120px;
+} */
+
+.stats-top-btn {
+  padding: 8px 13px;
+  border: none;
+  border-radius: 10px;
+  background: #c6c2c2;
+  color: #222;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  min-width: 115px;
+}
+
+.stats-top-btn:hover {
+  opacity: 0.9;
+}
+
+ @media (max-width: 600px) {
+  .watchlist-page {
+    padding: 16px 10px 20px;
+  }
+
+  .watchlist-title {
+  font-size: clamp(2rem, 10vw, 3.2rem);
+}
+
+   .watchlist-header {
+    margin: 0 auto 14px;
+    gap: 6px;
+  }
+
+  .stats-top-btn {
+    padding: 8px 12px;
+    font-size: 11px;
+    min-width: 105px;
+  }
+
+  .watchlist-table {
+    min-width: 100%;
+  }
+
+  .watchlist-table button {
+    padding: 5px 10px;
+    font-size: 11px;
+  }
+
+
+  .watchlist-table th,
+  .watchlist-table td {
+    font-size: 12px;
+    padding: 8px 5px;
+  }
+
+  .watchlist-footer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  
+
+   .page-controls {
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  .page-controls button {
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+
+
+  .add-btn {
+    padding: 6px 10px;
+    font-size: 11px;
+    border-radius: 10px;
+    margin-left: -6px;
+  }
+
+ 
+}
