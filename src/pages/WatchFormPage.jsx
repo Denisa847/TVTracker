@@ -252,10 +252,21 @@ function WatchFormPage() {
         if (existingItem) {
           setFormData({
             title: existingItem.title || '',
-            type: existingItem.type || '',
-            status: existingItem.status || '',
+            type:
+  typeof existingItem.type === 'string'
+    ? existingItem.type
+    : existingItem.type?.name || '',
+
+status:
+  typeof existingItem.status === 'string'
+    ? existingItem.status
+    : existingItem.status?.name || '',
+
             rating: existingItem.rating || '',
-            genre: existingItem.genre || '',
+            genre:
+  typeof existingItem.genre === 'string'
+    ? existingItem.genre
+    : existingItem.genre?.name || '',
             seasons: existingItem.seasons || '',
             duration: existingItem.duration || '',
             description: existingItem.description || '',

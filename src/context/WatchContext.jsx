@@ -234,33 +234,7 @@ const checkServerHealth = useCallback(async () => {
     return false
   }
 }, [])
-// ^
-  
-  // const fetchWatchItems = useCallback(async (page = 1, limit = 4) => {
-  //   try {
-  //     setLoading(true)
-  //     setError('')
 
-  //     const response = await fetch(
-  //       `${API_URL}/watch-items?page=${page}&limit=${limit}`
-  //     )
-
-  //     if (!response.ok) {
-  //       throw new Error('Failed to fetch watch items')
-  //     }
-
-  //     const data = await response.json()
-
-  //     setWatchItems(data.data)
-  //     setCurrentPage(data.page)
-  //     setTotalPages(data.totalPages)
-  //     setTotalItems(data.totalItems)
-  //   } catch (err) {
-  //     setError(err.message)
-  //   } finally {
-  //     setLoading(false)
-  //   }
-  // }, [])
 
   
   //offline
@@ -355,23 +329,6 @@ const checkServerHealth = useCallback(async () => {
   }
 }, [])
 
-  // const addItem = useCallback(async (newItem) => {
-  //   const response = await fetch(`${API_URL}/watch-items`, {
-  //     method: 'POST',
-  //     headers: {
-  //       'Content-Type': 'application/json',
-  //     },
-  //     body: JSON.stringify(newItem),
-  //   })
-
-  //   if (!response.ok) {
-  //     const errorData = await response.json().catch(() => ({}))
-  //     throw new Error(errorData.message || 'Failed to add item')
-  //   }
-
-  //   await fetchWatchItems(currentPage)
-  // }, [currentPage, fetchWatchItems])
-
 
   //this should work for add offline(I hope) :)
   const addItem = useCallback(async (newItem) => {
@@ -386,7 +343,13 @@ const checkServerHealth = useCallback(async () => {
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}))
-      throw new Error(errorData.message || 'Failed to add item')
+      const message = errorData.message || 'Failed to add item'
+      if (response.status === 400) {
+        setError(message)
+        throw new Error(message)
+      }
+
+  throw new Error(message)
     }
 
     await fetchWatchItems(currentPage)
@@ -394,6 +357,30 @@ const checkServerHealth = useCallback(async () => {
     await fetchAllWatchItems()
   } catch (err) {
     const localItems = getItemsFromLocalStorage()
+    if (err.message === 'An item with the same title and type already exists' ||
+      err.message === 'title, type and status are required' ||
+      err.message.includes('must be')) {
+        setError(err.message)
+        throw err
+      }
+
+    const duplicateLocalItem = localItems.find((item) => {
+  const itemType =
+    typeof item.type === 'string'
+      ? item.type
+      : item.type?.name
+
+  return (
+    item.title.trim().toLowerCase() === newItem.title.trim().toLowerCase() &&
+    itemType === newItem.type
+  )
+})
+
+if (duplicateLocalItem) {
+  const message = 'An item with the same title and type already exists'
+  setError(message)
+  throw new Error(message)
+}
 
     const offlineItem = {
       ...newItem,

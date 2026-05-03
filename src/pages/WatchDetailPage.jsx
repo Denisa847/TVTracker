@@ -136,26 +136,6 @@ function WatchDetailPage() {
   const [error, setError] = useState('')
   const [showConfirm, setShowConfirm] = useState(false)
 
-  // const item = getItemById(id)
-
-  // if (!item) {
-  //   return (
-  //     <div className="detail-page">
-  //       <div className="detail-overlay">
-  //         <div className="detail-content">
-  //           <h1>Item not found</h1>
-  //           <button
-  //             className="secondary-btn"
-  //             onClick={() => navigate(`/watchlist?page=${returnPage}`)}
-  //           >
-  //             Back
-  //           </button>
-  //         </div>
-  //       </div>
-  //     </div>
-  //   )
-  // }
-
    useEffect(() => {
     async function loadItem() {
       try {
@@ -216,6 +196,15 @@ function WatchDetailPage() {
     )
   }
 
+  const typeName =
+  typeof item.type === 'string' ? item.type : item.type?.name
+
+const statusName =
+  typeof item.status === 'string' ? item.status : item.status?.name
+
+const genreName =
+  typeof item.genre === 'string' ? item.genre : item.genre?.name
+
   return (
     <div className="detail-page">
       <div className="detail-overlay">
@@ -226,16 +215,16 @@ function WatchDetailPage() {
 
           <div className="detail-card">
             <div className="detail-info">
-              <p><strong>Type:</strong> <span>{item.type || 'N/A'}</span></p>
-              <p><strong>Status:</strong> <span>{item.status || 'N/A'}</span></p>
+              <p><strong>Type:</strong> <span>{typeName || 'N/A'}</span></p>
+              <p><strong>Status:</strong> <span>{statusName || 'N/A'}</span></p>
               <p><strong>Rating:</strong> <span>{item.rating || 'Not Rated'}</span></p>
-              <p><strong>Genre:</strong> <span>{item.genre || 'N/A'}</span></p>
+              <p><strong>Genre:</strong> <span>{genreName || 'N/A'}</span></p>
 
-              {item.type === 'Series' && (
+              {typeName === 'Series' && (
                 <p><strong>Seasons:</strong> <span>{item.seasons || 'N/A'}</span></p>
               )}
 
-              {item.type === 'Movie' && (
+              {typeName === 'Movie' && (
                 <p>
                   <strong>Duration:</strong>{' '}
                   <span>{item.duration ? `${item.duration} min` : 'N/A'}</span>

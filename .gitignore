@@ -28,3 +28,8 @@ test-results/
 .env
 backend/.env
 backend/node_modules/
+
+.env.test
+*.db
+backend/*.db
+backend/prisma/*.db

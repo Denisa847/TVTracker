@@ -231,7 +231,57 @@ body,
   opacity: 0.9;
 }
 
+.filter-bar {
+  width: 100%;
+  max-width: 1180px;
+  margin: 12px auto 10px;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 8px;
+}
+.filter-bar select,
+.filter-bar button {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: none;
+  font-weight: 600;
+  background: #e5e5e5;
+  color: #111;
+}
+
+.filter-bar button {
+  cursor: pointer;
+}
+
+
+.filter-bar input {
+  height: 34px;
+  padding: 0 12px;
+  background: #e5e5e5;
+  border-radius: 8px;
+  border: none;
+  font-weight: 600;
+}
+
+.filter-bar input::placeholder {
+  color: #111;
+  opacity: 1;
+}
+
  @media (max-width: 600px) {
+   .filter-bar {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .filter-bar select,
+  .filter-bar button {
+    height: 30px;
+    font-size: 12px;
+    padding: 0 8px;
+  }
   .watchlist-page {
     padding: 16px 10px 20px;
   }

@@ -8,10 +8,20 @@ import {
 } from '../validators/watchItemsValidator.js'
 
 describe('watchItemsValidator', () => {
-  const mockItems = [
-    { id: 1, title: 'Dexter', type: 'Series', status: 'Watched' },
-    { id: 2, title: 'Inception', type: 'Movie', status: 'Not Watched' },
-  ]
+const mockItems = [
+  {
+    id: 1,
+    title: 'Dexter',
+    type: { name: 'Series' },
+    status: { name: 'Watched' },
+  },
+  {
+    id: 2,
+    title: 'Inception',
+    type: { name: 'Movie' },
+    status: { name: 'Not Watched' },
+  },
+]
 
   describe('isPositiveInteger', () => {
     test('returns true for positive integers', () => {
@@ -183,6 +193,36 @@ describe('watchItemsValidator', () => {
       ).toBeNull()
     })
 
+    test('allows Not Rated rating', () => {
+  expect(
+    validateCreateItem(
+      {
+        title: 'Dark',
+        type: 'Series',
+        status: 'Watched',
+        rating: 'Not Rated',
+        seasons: 3,
+      },
+      mockItems
+    )
+  ).toBeNull()
+})
+
+test('allows 1 star rating', () => {
+  expect(
+    validateCreateItem(
+      {
+        title: 'Movie One',
+        type: 'Movie',
+        status: 'Watched',
+        rating: '⭐',
+        duration: 90,
+      },
+      mockItems
+    )
+  ).toBeNull()
+})
+
     test('allows null or empty optional numeric fields when valid type', () => {
       expect(
         validateCreateItem(
@@ -242,16 +282,16 @@ describe('watchItemsValidator', () => {
   describe('validateUpdateItem', () => {
     const currentSeriesItem = {
       id: 1,
-      title: 'Dexter',
-      type: 'Series',
-      status: 'Watched',
+       title: 'Dexter',
+       type: { name: 'Series' },
+       status: { name: 'Watched' },
     }
 
     const currentMovieItem = {
       id: 2,
       title: 'Inception',
-      type: 'Movie',
-      status: 'Not Watched',
+      type: { name: 'Movie' },
+      status: { name: 'Not Watched' },
     }
 
     test('returns error for empty title', () => {

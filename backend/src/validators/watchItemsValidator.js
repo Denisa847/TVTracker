@@ -2,6 +2,10 @@ const allowedTypes = ['Movie', 'Series']
 const allowedStatuses = ['Watched', 'Watching', 'Not Watched']
 const allowedRatings = ['⭐', '⭐⭐', '⭐⭐⭐', '⭐⭐⭐⭐', '⭐⭐⭐⭐⭐', 'Not Rated']
 
+function getName(value) {
+  return typeof value === 'object' && value !== null ? value.name : value
+}
+
 export function isPositiveInteger(value) {
   return Number.isInteger(Number(value)) && Number(value) > 0
 }
@@ -72,7 +76,7 @@ export function validateCreateItem(data, watchItems) {
   const duplicateItem = watchItems.find(
     (item) =>
       item.title.trim().toLowerCase() === String(title).trim().toLowerCase() &&
-      item.type === type
+      getName(item.type) === type
   )
 
   if (duplicateItem) {
@@ -108,7 +112,7 @@ export function validateUpdateItem(data, currentItem, watchItems, id) {
     return 'rating must be 1 to 5 stars or Not Rated'
   }
 
-  const finalType = type || currentItem.type
+  const finalType = type || getName(currentItem.type)
   const finalTitle = title !== undefined ? String(title).trim() : currentItem.title
 
   if (finalType === 'Series' && seasons !== undefined && seasons !== null && seasons !== '') {
@@ -127,7 +131,7 @@ export function validateUpdateItem(data, currentItem, watchItems, id) {
     (item) =>
       item.id !== id &&
       item.title.trim().toLowerCase() === finalTitle.toLowerCase() &&
-      item.type === finalType
+      getName(item.type) === finalType
   )
 
   if (duplicateItem) {

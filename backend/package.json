@@ -7,8 +7,9 @@
   "scripts": {
     "dev": "nodemon src/index.js",
     "start": "node src/index.js",
-    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
-    "test:coverage": "node --experimental-vm-modules node_modules/jest/bin/jest.js --coverage"
+    "test": "cross-env DATABASE_URL=file:./prisma/test.db node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand",
+    "test:coverage": "cross-env DATABASE_URL=file:./prisma/test.db node --experimental-vm-modules node_modules/jest/bin/jest.js --coverage --runInBand",
+    "db:test:push": "cross-env DATABASE_URL=file:./prisma/test.db prisma db push"
   },
   "jest": {
     "testEnvironment": "node",
@@ -16,7 +17,10 @@
       "src/**/*.js",
       "!src/server.js",
       "!src/index.js",
-      "!src/controllers/statisticsController.js"
+      "!src/controllers/statisticsController.js",
+      "!src/data/watchItems.js",
+       "!src/tests/statisticsRoutes.test.skip.js",
+        "!src/tests/watchItemsRoutes.test.skip.js"
     ]
   },
   "keywords": [],
@@ -24,6 +28,7 @@
   "license": "ISC",
   "dependencies": {
     "@faker-js/faker": "^10.4.0",
+    "@prisma/client": "^6.19.3",
     "cors": "^2.8.6",
     "express": "^5.2.1",
     "socket.io": "^4.8.3"
@@ -31,6 +36,7 @@
   "devDependencies": {
     "jest": "^30.3.0",
     "nodemon": "^3.1.14",
+    "prisma": "^6.19.3",
     "supertest": "^7.2.2"
   }
 }

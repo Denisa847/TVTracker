@@ -19,9 +19,12 @@ import {
 
 const COLORS = ['#8884d8', '#82ca9d', '#ffc658', '#ff8042', '#8dd1e1']
 
+const getName = (field) =>
+  typeof field === 'string' ? field : field?.name
+
 function RealtimeDemoPage() {
   const navigate = useNavigate()
-  const API_URL = 'http://localhost:3001/api'
+  const API_URL = import.meta.env.VITE_API_URL
 
   const {
     watchItems,
@@ -112,9 +115,11 @@ useEffect(() => {
     }
 
     allItems.forEach((item) => {
-      if (counts[item.status] !== undefined) {
-        counts[item.status] += 1
-      }
+      const statusName = getName(item.status)
+
+if (counts[statusName] !== undefined) {
+  counts[statusName] += 1
+}
     })
 
     return Object.entries(counts).map(([name, value]) => ({
@@ -129,8 +134,11 @@ useEffect(() => {
   allItems.forEach((item) => {
     if (!item.genre) return
 
-    item.genre
-      .split(/[\/,]/)
+    const genreName = getName(item.genre)
+    if (!genreName) return
+    
+    genreName
+  .split(/[\/,]/)
       .map((genre) => genre.trim())
       .filter(Boolean)
       .forEach((genre) => {
@@ -266,8 +274,8 @@ const handleStopGenerator = async () => {
                       className={selectedItem?.id === item.id ? 'selected-row' : ''}
                     >
                       <td>{item.title}</td>
-                      <td>{item.type}</td>
-                      <td>{item.status}</td>
+                      <td>{getName(item.type)}</td>
+                      <td>{getName(item.status)}</td>
                       <td>
                         <button
                           onClick={(e) => {
@@ -337,16 +345,16 @@ const handleStopGenerator = async () => {
           {selectedItem ? (
             <div className="realtime-detail">
               <p><strong>Title:</strong> {selectedItem.title}</p>
-              <p><strong>Type:</strong> {selectedItem.type}</p>
-              <p><strong>Status:</strong> {selectedItem.status}</p>
+              <p><strong>Type:</strong> {getName(selectedItem.type)}</p>
+              <p><strong>Status:</strong> {getName(selectedItem.status)}</p>
               <p><strong>Rating:</strong> {selectedItem.rating || 'Not Rated'}</p>
-              <p><strong>Genre:</strong> {selectedItem.genre || 'N/A'}</p>
+              <p><strong>Genre:</strong> {getName(selectedItem.genre) || 'N/A'}</p>
 
-              {selectedItem.type === 'Series' && (
+              {getName(selectedItem.type) === 'Series' && (
                 <p><strong>Seasons:</strong> {selectedItem.seasons || 'N/A'}</p>
               )}
 
-              {selectedItem.type === 'Movie' && (
+              {getName(selectedItem.type) === 'Movie' && (
                 <p><strong>Duration:</strong> {selectedItem.duration || 'N/A'} min</p>
               )}
 

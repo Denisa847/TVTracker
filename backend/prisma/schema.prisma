@@ -1,0 +1,49 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+   url= env("DATABASE_URL")
+}
+
+model WatchItem {
+  id          Int      @id @default(autoincrement())
+  title       String
+  rating      String   @default("Not Rated")
+  seasons     Int?
+  duration    Int?
+  description String   @default("")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+ 
+  genreId     Int?
+  genre       Genre?   @relation(fields: [genreId], references: [id])
+
+  typeId      Int
+  type        Type     @relation(fields: [typeId], references: [id])
+
+  statusId    Int
+  status      Status   @relation(fields: [statusId], references: [id])
+
+  @@unique([title, typeId])
+}
+
+model Genre {
+  id    Int         @id @default(autoincrement())
+  name  String      @unique
+  items WatchItem[]
+}
+
+model Type {
+  id    Int @id @default(autoincrement())
+  name  String @unique
+  items WatchItem[]
+}
+
+model Status {
+  id    Int @id @default(autoincrement())
+  name  String @unique
+  items WatchItem[]
+}
