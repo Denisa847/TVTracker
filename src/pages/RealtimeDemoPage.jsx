@@ -24,8 +24,9 @@ const getName = (field) =>
 
 function RealtimeDemoPage() {
   const navigate = useNavigate()
-  const API_URL = import.meta.env.VITE_API_URL
-
+ 
+  const API_URL =import.meta.env.VITE_API_URL ||
+  `http://${window.location.hostname}:${import.meta.env.VITE_API_PORT}/api`
   const {
     watchItems,
     isOnline,
@@ -163,7 +164,22 @@ const loadGeneratorStatus = async () => {
 }
 
 const handleStartGenerator = async () => {
-  try {
+  // try {
+  //   const response = await fetch(`${API_URL}/realtime-generator/start`, {
+  //     method: 'POST',
+  //   })
+
+  //   if (!response.ok) {
+  //     throw new Error('Failed to start generator')
+  //   }
+
+  //   //setGeneratorRunning(true)
+  //   await loadGeneratorStatus()
+  // } catch (err) {
+  //   console.error(err)
+  // }
+
+   try {
     const response = await fetch(`${API_URL}/realtime-generator/start`, {
       method: 'POST',
     })
@@ -172,25 +188,39 @@ const handleStartGenerator = async () => {
       throw new Error('Failed to start generator')
     }
 
-    //setGeneratorRunning(true)
-    await loadGeneratorStatus()
+    setGeneratorRunning(true)
   } catch (err) {
     console.error(err)
   }
 }
 
 const handleStopGenerator = async () => {
+  // try {
+  //   const response = await fetch(`${API_URL}/realtime-generator/stop`, {
+  //     method: 'POST',
+  //   })
+
+  //   if (!response.ok) {
+  //     throw new Error('Failed to stop generator')
+  //   }
+
+  //   // setGeneratorRunning(false)
+  //   await loadGeneratorStatus()
+  // } catch (err) {
+  //   console.error(err)
+  // }
+
   try {
+    setGeneratorRunning(false)
+
     const response = await fetch(`${API_URL}/realtime-generator/stop`, {
       method: 'POST',
     })
 
     if (!response.ok) {
+      await loadGeneratorStatus()
       throw new Error('Failed to stop generator')
     }
-
-    // setGeneratorRunning(false)
-    await loadGeneratorStatus()
   } catch (err) {
     console.error(err)
   }
@@ -228,8 +258,6 @@ const handleStopGenerator = async () => {
 
       <div className="realtime-demo-status">
         <strong>Status:</strong> {isOnline ? 'Online' : 'Offline'}
-        {' | '}
-        <strong>Pending sync operations:</strong> {pendingOperations.length}
         {' | '}
         <strong>Generator:</strong> {generatorRunning ? 'Running' : 'Stopped'}
       </div>

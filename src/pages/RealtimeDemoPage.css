@@ -168,19 +168,115 @@
     text-align: center;
   }
 }
-
 @media (max-width: 600px) {
-  .realtime-demo-overlay {
-    padding: 18px;
+  .realtime-demo-page {
+    padding: 8px 4px;
   }
 
-  .realtime-demo-title {
-    font-size: 28px;
+  .realtime-demo-overlay {
+    padding: 8px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .realtime-card {
+    padding: 8px;
+    overflow: hidden;
+  }
+
+  .realtime-table {
+    width: 100%;
+    table-layout: auto;
   }
 
   .realtime-table th,
   .realtime-table td {
-    font-size: 13px;
-    padding: 8px 6px;
+    font-size: 9px;
+    padding: 5px 3px;
+    word-break: break-word;
+  }
+
+  .realtime-table button {
+    display: block;
+    width: 100%;
+    font-size: 8px;
+    padding: 4px 3px;
+    margin-bottom: 4px;
+  }
+
+  .realtime-table button:last-child {
+    margin-bottom: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .realtime-demo-page {
+    padding: 10px 6px;
+  }
+
+  .realtime-demo-overlay {
+    padding: 10px;
+  }
+
+  .realtime-demo-title {
+    font-size: 22px;
+    margin-bottom: 12px;
+  }
+
+  .realtime-demo-status {
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .realtime-demo-controls {
+    gap: 8px;
+  }
+
+  .realtime-demo-controls button,
+  .realtime-add-btn,
+  .realtime-table button,
+  .realtime-pagination button {
+    font-size: 10px;
+    padding: 6px 8px;
+  }
+
+  .realtime-card {
+    padding: 10px;
+  }
+
+  .realtime-card h2 {
+    font-size: 16px;
+    margin-bottom: 10px;
+  }
+
+  .realtime-table th {
+    font-size: 10px;
+  }
+
+  .realtime-table td {
+    font-size: 10px;
+  }
+
+  .realtime-table th,
+  .realtime-table td {
+    padding: 6px 4px;
+  }
+
+  .realtime-pagination {
+    gap: 8px;
+    font-size: 11px;
+  }
+
+  .realtime-detail p {
+    font-size: 12px;
+    margin: 6px 0;
+  }
+
+  .realtime-charts-layout .realtime-card {
+    min-height: 260px;
+  }
+
+  .realtime-message {
+    font-size: 12px;
   }
 }

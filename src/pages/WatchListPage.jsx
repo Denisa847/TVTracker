@@ -5,6 +5,10 @@ import './WatchlistPage.css'
 import heroImg from '../assets/hero.png'
 import { getPreferenceCookie, setPreferenceCookie } from '../utils/cookies'
 
+const API_URL =
+  import.meta.env.VITE_API_URL ||
+  `http://${window.location.hostname}:${import.meta.env.VITE_API_PORT}/api`
+
 function WatchListPage() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -79,9 +83,8 @@ const visibleItems = filteredItems
   if (filterGenre) params.append('genre', filterGenre)
 
   const response = await fetch(
-    `${import.meta.env.VITE_API_URL}/watch-items/filter/search?${params.toString()}`
-  )
-
+  `${API_URL}/watch-items/filter/search?${params.toString()}`
+)
   const data = await response.json()
   setFilteredItems(data.data)
   setSearchParams({ page: '1' })

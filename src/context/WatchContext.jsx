@@ -1,195 +1,14 @@
-// import { createContext, useContext,useState } from "react";
-// import { initialWatchItems } from '../data/initialWatchItems'
-
-
-
-// const WatchContext=createContext()
-
-// export function WatchProvider({ children }) {
-//     const [watchItems, setWatchItems]=useState(initialWatchItems)
-
-    
-//     const addItem=(newItem)=>{
-//         const itemWithId = {
-//       ...newItem,
-//       id: Date.now(),
-//     }
-
-//     setWatchItems((prev) => [...prev, itemWithId])
-//     }
-
-
-//     const updateItem = (updatedItem) => {
-//     setWatchItems((prev) =>
-//       prev.map((item) =>
-//         item.id === updatedItem.id ? updatedItem : item
-//       )
-//     )
-//   }  
-//     const deleteItem = (id) => {
-//   setWatchItems((prev) =>
-//     prev.filter((item) => item.id !== Number(id))
-//   )
-// }
-//     const getItemById=(id)=>{
-//         return watchItems.find((item)=>item.id===Number(id))
-//     }
-
-//     return(
-//         <WatchContext.Provider
-//         value={{
-//              watchItems,
-//              addItem,
-//              updateItem,
-//              deleteItem,
-//              getItemById,
-//         }}
-//         >{children}</WatchContext.Provider>
-//     )
-
-// }
-
-// export function useWatch(){
-//     return useContext(WatchContext)
-// }
-
-
-// import { createContext, useContext, useEffect, useState } from 'react'
-
-// const WatchContext = createContext()
-
-// const API_URL = 'http://localhost:3001/api'
-
-// export function WatchProvider({ children }) {
-//   const [watchItems, setWatchItems] = useState([])
-//   const [currentPage, setCurrentPage] = useState(1)
-//   const [totalPages, setTotalPages] = useState(1)
-//   const [totalItems, setTotalItems] = useState(0)
-//   const [loading, setLoading] = useState(false)
-//   const [error, setError] = useState('')
-
-//   const fetchWatchItems = async (page = 1, limit = 4) => {
-//     try {
-//       setLoading(true)
-//       setError('')
-
-//       const response = await fetch(
-//         `${API_URL}/watch-items?page=${page}&limit=${limit}`
-//       )
-
-//       if (!response.ok) {
-//         throw new Error('Failed to fetch watch items')
-//       }
-
-//       const data = await response.json()
-
-//       setWatchItems(data.data)
-//       setCurrentPage(data.page)
-//       setTotalPages(data.totalPages)
-//       setTotalItems(data.totalItems)
-//     } catch (err) {
-//       setError(err.message)
-//     } finally {
-//       setLoading(false)
-//     }
-//   }
-
-//   const getItemById = async (id) => {
-//     const response = await fetch(`${API_URL}/watch-items/${id}`)
-
-//     if (!response.ok) {
-//       throw new Error('Failed to fetch item')
-//     }
-
-//     return await response.json()
-//   }
-
-//   const addItem = async (newItem) => {
-//     const response = await fetch(`${API_URL}/watch-items`, {
-//       method: 'POST',
-//       headers: {
-//         'Content-Type': 'application/json',
-//       },
-//       body: JSON.stringify(newItem),
-//     })
-
-//     if (!response.ok) {
-//       const errorData = await response.json()
-//       throw new Error(errorData.message || 'Failed to add item')
-//     }
-
-//     await fetchWatchItems(currentPage)
-//   }
-
-//   const updateItem = async (id, updatedItem) => {
-//     const response = await fetch(`${API_URL}/watch-items/${id}`, {
-//       method: 'PUT',
-//       headers: {
-//         'Content-Type': 'application/json',
-//       },
-//       body: JSON.stringify(updatedItem),
-//     })
-
-//     if (!response.ok) {
-//       const errorData = await response.json()
-//       throw new Error(errorData.message || 'Failed to update item')
-//     }
-
-//     await fetchWatchItems(currentPage)
-//   }
-
-//   const deleteItem = async (id) => {
-//     const response = await fetch(`${API_URL}/watch-items/${id}`, {
-//       method: 'DELETE',
-//     })
-
-//     if (!response.ok) {
-//       const errorData = await response.json()
-//       throw new Error(errorData.message || 'Failed to delete item')
-//     }
-
-//     const newPage = watchItems.length === 1 && currentPage > 1
-//       ? currentPage - 1
-//       : currentPage
-
-//     await fetchWatchItems(newPage)
-//   }
-
-//   useEffect(() => {
-//     fetchWatchItems(1)
-//   }, [])
-
-//   return (
-//     <WatchContext.Provider
-//       value={{
-//         watchItems,
-//         currentPage,
-//         totalPages,
-//         totalItems,
-//         loading,
-//         error,
-//         fetchWatchItems,
-//         getItemById,
-//         addItem,
-//         updateItem,
-//         deleteItem,
-//       }}
-//     >
-//       {children}
-//     </WatchContext.Provider>
-//   )
-// }
-
-// export function useWatch() {
-//   return useContext(WatchContext)
-// }
-
 import { createContext, useContext, useEffect, useState, useCallback } from 'react'
 import { io } from 'socket.io-client'
 
 const WatchContext = createContext()
 
-const API_URL = 'http://localhost:3001/api'
+const API_URL =  import.meta.env.VITE_API_URL ||
+  `http://${window.location.hostname}:${import.meta.env.VITE_API_PORT}/api`
+
+const SOCKET_URL =
+  import.meta.env.VITE_SOCKET_URL ||
+  `http://${window.location.hostname}:${import.meta.env.VITE_API_PORT}`
 
 export function WatchProvider({ children }) {
   const [watchItems, setWatchItems] = useState([])
@@ -411,51 +230,6 @@ if (duplicateLocalItem) {
 }, [currentPage, fetchWatchItems, fetchAllWatchItems, pendingOperations])
 
 
-//sync 
-// const syncPendingOperations = useCallback(async () => {
-//   if (pendingOperations.length === 0) {
-//     console.log('No pending operations to sync')
-//     return
-//   }
-
-
-//   const serverIsAvailable = await checkServerHealth()
-//   console.log('Server available for sync:', serverIsAvailable)
-//   console.log('Pending operations:', pendingOperations)
-
-//   if (!serverIsAvailable) return
-
-//   try {
-//     for (const operation of pendingOperations) {
-//       console.log('Syncing operation:', operation)
-//       if (operation.type === 'create') {
-//         const response = await fetch(`${API_URL}/watch-items`, {
-//           method: 'POST',
-//           headers: {
-//             'Content-Type': 'application/json',
-//           },
-//           body: JSON.stringify(operation.payload),
-//         })
-
-//         if (!response.ok) {
-//           const errorData = await response.json().catch(() => ({}))
-//           throw new Error(errorData.message || 'Failed to sync create operation')
-//         }
-
-//         const createdItem = await response.json()
-//         console.log('Created on server:', createdItem)
-//       }
-//     }
-
-
-//     console.log('Clearing pending operations')
-//     savePendingOperations([])
-//     await fetchWatchItems(currentPage)
-//   } catch (err) {
-//     console.error('Sync failed:', err.message)
-//   }
-// }, [pendingOperations, checkServerHealth, currentPage, fetchWatchItems])
-
 const syncPendingOperations = useCallback(async () => {
   if (pendingOperations.length === 0) return
 
@@ -637,78 +411,6 @@ const updateItem = useCallback(async (id, updatedItem) => {
   pendingOperations,
 ])
 
-//old
-  // const updateItem = useCallback(async (id, updatedItem) => {
-  //   const response = await fetch(`${API_URL}/watch-items/${id}`, {
-  //     method: 'PUT',
-  //     headers: {
-  //       'Content-Type': 'application/json',
-  //     },
-  //     body: JSON.stringify(updatedItem),
-  //   })
-
-  //   if (!response.ok) {
-  //     const errorData = await response.json().catch(() => ({}))
-  //     throw new Error(errorData.message || 'Failed to update item')
-  //   }
-
-  //   await fetchWatchItems(currentPage)
-  // }, [currentPage, fetchWatchItems])
-
-
-  // const fetchAllWatchItems = useCallback(async () => {
-  //   const response = await fetch(`${API_URL}/watch-items/all`)
-
-  //   if (!response.ok) {
-  //     const errorData = await response.json().catch(() => ({}))
-  //     throw new Error(errorData.message || 'Failed to fetch all watch items')
-  //   }
-
-  //   const data = await response.json()
-  //   return data.data
-  // }, [])
-
-
-  //better version but not delete in case the next one does not work
-//   const deleteItem = useCallback(async (id) => {
-//   const itemToDelete = watchItems.find((item) => item.id === id)
-
-//   const response = await fetch(`${API_URL}/watch-items/${id}`, {
-//     method: 'DELETE',
-//   })
-
-//   if (!response.ok) {
-//     const errorData = await response.json().catch(() => ({}))
-//     throw new Error(errorData.message || 'Failed to delete item')
-//   }
-
-//   if (itemToDelete) {
-//     const filteredOperations = pendingOperations.filter((operation) => {
-//       if (operation.type !== 'create') return true
-
-//       return !(
-//         operation.payload.title === itemToDelete.title &&
-//         operation.payload.type === itemToDelete.type
-//       )
-//     })
-
-//     savePendingOperations(filteredOperations)
-//   }
-
-//   const newPage =
-//     watchItems.length === 1 && currentPage > 1
-//       ? currentPage - 1
-//       : currentPage
-
-//   await fetchWatchItems(newPage)
-//   await fetchAllWatchItems()
-// }, [
-//   watchItems,
-//   currentPage,
-//   fetchWatchItems,
-//   fetchAllWatchItems,
-//   pendingOperations,
-// ])
 
 const deleteItem = useCallback(async (id) => {
   const itemToDelete = getItemsFromLocalStorage().find(
@@ -825,7 +527,7 @@ const deleteItem = useCallback(async (id) => {
 
   //I added this for sockets, delete if does not work
   useEffect(() => {
-  const socket = io('http://localhost:3001', {
+  const socket = io(SOCKET_URL, {
   reconnection: true,
   reconnectionAttempts: Infinity,
   reconnectionDelay: 3000,
