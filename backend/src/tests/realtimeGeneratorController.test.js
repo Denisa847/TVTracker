@@ -3,8 +3,9 @@ import { jest, describe, test, expect, beforeEach, afterEach } from '@jest/globa
 const emitMock = jest.fn()
 const errorMock = jest.spyOn(console, 'error').mockImplementation(() => {})
 
-jest.unstable_mockModule('../server.js', () => ({
+jest.unstable_mockModule('../lib/socket.js', () => ({
   io: { emit: emitMock },
+  setIo: jest.fn(),
 }))
 
 jest.unstable_mockModule('../lib/prisma.js', () => ({

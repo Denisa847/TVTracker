@@ -21,7 +21,6 @@ app.get('/api/health', (req, res) => {
 })
 
 app.use('/api/watch-items', watchItemsRoutes)
-app.use('/api/statistics', statisticsRoutes)
 app.use('/api/realtime-generator', realtimeGeneratorRoutes)
 app.use('/api/auth', authRoutes)
 app.use('/api/chat', chatRoutes)

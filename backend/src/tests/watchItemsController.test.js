@@ -1,9 +1,13 @@
 import { jest, describe, test, expect, beforeEach } from '@jest/globals'
 
 const emitMock = jest.fn()
+const setIoMock = jest.fn()
 
-jest.unstable_mockModule('../server.js', () => ({
-  io: { emit: emitMock },
+jest.unstable_mockModule('../lib/socket.js', () => ({
+  io: {
+    emit: emitMock,
+  },
+  setIo: setIoMock,
 }))
 
 jest.unstable_mockModule('../lib/prisma.js', () => ({

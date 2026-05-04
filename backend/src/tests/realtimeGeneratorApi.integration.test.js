@@ -3,11 +3,13 @@ import { jest, describe, test, expect, afterAll } from '@jest/globals'
 import prisma from '../lib/prisma.js'
 
 const emitMock = jest.fn()
+const setIoMock = jest.fn()
 
-jest.unstable_mockModule('../server.js', () => ({
+jest.unstable_mockModule('../lib/socket.js', () => ({
   io: {
     emit: emitMock,
   },
+  setIo: setIoMock,
 }))
 
 const { default: app } = await import('../app.js')
