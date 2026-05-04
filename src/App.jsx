@@ -9,9 +9,12 @@ import { WatchProvider } from './context/WatchContext'
 import StatisticsPage from './pages/StatisticsPage'
 import LiveDemoPage from './pages/LiveDemoPage'
 import RealtimeDemoPage from './pages/RealtimeDemoPage'
+import { AuthProvider } from './context/AuthContext'
+import ChatPage from './pages/ChatPage'
 
 function App() {
   return (
+     <AuthProvider>
     <WatchProvider>
     <BrowserRouter>
       <Routes>
@@ -25,9 +28,11 @@ function App() {
         <Route path="/statistics" element={<StatisticsPage />} />
         <Route path="/live-demo" element={<LiveDemoPage />} />
         <Route path="/realtime-demo" element={<RealtimeDemoPage />} />
+        <Route path="/chat" element={<ChatPage />} />
       </Routes>
     </BrowserRouter>
     </WatchProvider>
+    </AuthProvider>
   )
 }
 

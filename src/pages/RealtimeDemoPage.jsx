@@ -3,6 +3,7 @@ import './RealtimeDemoPage.css'
 import heroImg from '../assets/hero.png'
 import { useNavigate } from 'react-router-dom'
 import { useWatch } from '../context/WatchContext'
+import { useAuth } from '../context/AuthContext'
 import {
   ResponsiveContainer,
   PieChart,
@@ -24,6 +25,7 @@ const getName = (field) =>
 
 function RealtimeDemoPage() {
   const navigate = useNavigate()
+  const { hasPermission } = useAuth()
  
   const API_URL =import.meta.env.VITE_API_URL ||
   `http://${window.location.hostname}:${import.meta.env.VITE_API_PORT}/api`
@@ -254,7 +256,7 @@ const handleStopGenerator = async () => {
     style={{ backgroundImage: `url(${heroImg})` }}
   >
     <div className="realtime-demo-overlay">
-      <h1 className="realtime-demo-title">Assignment Demo</h1>
+      <h1 className="realtime-demo-title">Statistics Demo</h1>
 
       <div className="realtime-demo-status">
         <strong>Status:</strong> {isOnline ? 'Online' : 'Offline'}
@@ -262,7 +264,10 @@ const handleStopGenerator = async () => {
         <strong>Generator:</strong> {generatorRunning ? 'Running' : 'Stopped'}
       </div>
 
+      
       <div className="realtime-demo-controls">
+        {hasPermission('generator') && (
+        <>
         <button onClick={handleStartGenerator} disabled={generatorRunning}>
           Start Fake Generator
         </button>
@@ -270,6 +275,7 @@ const handleStopGenerator = async () => {
         <button onClick={handleStopGenerator} disabled={!generatorRunning}>
           Stop Fake Generator
         </button>
+        </>)}
 
         <button onClick={() => navigate('/watchlist')}>
     Back to Home

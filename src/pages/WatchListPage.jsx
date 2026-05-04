@@ -4,6 +4,7 @@ import { useWatch } from '../context/WatchContext'
 import './WatchlistPage.css'
 import heroImg from '../assets/hero.png'
 import { getPreferenceCookie, setPreferenceCookie } from '../utils/cookies'
+import { useAuth } from '../context/AuthContext'
 
 const API_URL =
   import.meta.env.VITE_API_URL ||
@@ -16,6 +17,7 @@ function WatchListPage() {
 const [filterStatus, setFilterStatus] = useState('')
 const [filteredItems, setFilteredItems] = useState(null)
 const [filterGenre, setFilterGenre] = useState('')
+const { hasPermission } = useAuth()
 
   const {
     watchItems,
@@ -110,6 +112,10 @@ const handleClearFilter = () => {
       {/* <button className="stats-top-btn" onClick={() => navigate('/live-demo')}>
          LIVE DEMO
          </button> */}
+           <button className="stats-top-btn" onClick={() => navigate('/chat')}>
+        CHAT
+      </button>
+
 
         <button className="stats-top-btn" onClick={() => navigate('/realtime-demo')}>
       STATISTICS DEMO
@@ -251,6 +257,7 @@ const handleClearFilter = () => {
           </button>
         </div>
 
+        {hasPermission('create') && (
         <button
           className="add-btn"
           onClick={() => {
@@ -260,7 +267,7 @@ const handleClearFilter = () => {
         >
           ADD
         </button>
-        
+        )}
       </div>
     </div>
         

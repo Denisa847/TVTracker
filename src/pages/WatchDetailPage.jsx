@@ -123,6 +123,7 @@ import './WatchDetailPage.css'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useWatch } from '../context/WatchContext'
 import { useState,useEffect } from 'react'
+import { useAuth } from '../context/AuthContext'
 
 function WatchDetailPage() {
   const navigate = useNavigate()
@@ -135,6 +136,7 @@ function WatchDetailPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [showConfirm, setShowConfirm] = useState(false)
+  const { hasPermission } = useAuth()
 
    useEffect(() => {
     async function loadItem() {
@@ -245,6 +247,7 @@ const genreName =
                 Back
               </button>
 
+              {hasPermission('update') && (
               <button
                 className="secondary-btn"
                 //onClick={() => navigate(`/edit/${item.id}?page=${returnPage}`)}
@@ -254,10 +257,13 @@ const genreName =
               >
                 Edit
               </button>
+              )}
 
+              {hasPermission('delete') && (
               <button className="danger-btn" onClick={() => setShowConfirm(true)}>
                 Delete
               </button>
+              )}
             </div>
           </div>
         </div>

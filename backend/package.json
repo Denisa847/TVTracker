@@ -11,6 +11,9 @@
     "test:coverage": "cross-env DATABASE_URL=file:./prisma/test.db node --experimental-vm-modules node_modules/jest/bin/jest.js --coverage --runInBand",
     "db:test:push": "cross-env DATABASE_URL=file:./prisma/test.db prisma db push"
   },
+  "prisma": {
+    "seed": "node prisma/seed.js"
+  },
   "jest": {
     "testEnvironment": "node",
     "collectCoverageFrom": [
@@ -19,8 +22,8 @@
       "!src/index.js",
       "!src/controllers/statisticsController.js",
       "!src/data/watchItems.js",
-       "!src/tests/statisticsRoutes.test.skip.js",
-        "!src/tests/watchItemsRoutes.test.skip.js"
+      "!src/tests/statisticsRoutes.test.skip.js",
+      "!src/tests/watchItemsRoutes.test.skip.js"
     ]
   },
   "keywords": [],
@@ -31,6 +34,7 @@
     "@prisma/client": "^6.19.3",
     "cors": "^2.8.6",
     "express": "^5.2.1",
+    "mongoose": "^9.6.1",
     "socket.io": "^4.8.3"
   },
   "devDependencies": {

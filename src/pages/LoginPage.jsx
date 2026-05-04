@@ -2,9 +2,11 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import './LoginPage.css'
 import heroImg from '../assets/hero.png'
+import { useAuth } from '../context/AuthContext'
 
 function LoginPage() {
   const navigate = useNavigate()
+  const { login } = useAuth()
 
   const [formData, setFormData] = useState({
     username: '',
@@ -23,7 +25,7 @@ function LoginPage() {
     }))
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
 
     if (!formData.username.trim() || !formData.password.trim()) {
@@ -31,7 +33,13 @@ function LoginPage() {
       return
     }
 
-    navigate('/watchlist')
+     try {
+      await login(formData.username, formData.password)
+      navigate('/watchlist')
+    } catch (err) {
+      setError(err.message)
+
+    }
   }
 
   return (

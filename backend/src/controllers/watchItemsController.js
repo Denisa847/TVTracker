@@ -1,6 +1,8 @@
 //import watchItems from '../data/watchItems.js'
 import prisma from '../lib/prisma.js'
-import { io } from '../server.js'
+//import { io } from '../server.js'
+import { io } from '../lib/socket.js'
+
 import {
   validateId,
   validatePagination,
