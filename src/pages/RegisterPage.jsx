@@ -2,9 +2,11 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import './LoginPage.css'
 import heroImg from '../assets/hero.png'
+import { useAuth } from '../context/AuthContext'
 
 function RegisterPage() {
   const navigate = useNavigate()
+  const { register ,login} = useAuth()
 
   const [formData, setFormData] = useState({
     username: '',
@@ -25,7 +27,7 @@ function RegisterPage() {
     }))
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
 
     if (
@@ -43,7 +45,13 @@ function RegisterPage() {
       return
     }
 
-    navigate('/watchlist')
+     try {
+      await register(formData.username, formData.password)
+      await login(formData.username, formData.password)
+      navigate('/watchlist')
+    } catch (err) {
+      setError(err.message)
+    }
   }
 
   return (

@@ -1,4 +1,5 @@
 import prisma from '../src/lib/prisma.js'
+import bcrypt from 'bcrypt'
 
 async function main() {
   const adminRole = await prisma.role.upsert({
@@ -49,25 +50,34 @@ async function main() {
     })
   }
 
-   await prisma.user.upsert({
-    where: { username: 'admin' },
-    update: {},
-    create: {
-      username: 'admin',
-      password: 'admin123',
-      roleId: adminRole.id,
-    },
-  })
+  const hashedAdminPassword = await bcrypt.hash('admin123', 10)
+const hashedUserPassword = await bcrypt.hash('user123', 10)
 
-  await prisma.user.upsert({
-    where: { username: 'user' },
-    update: {},
-    create: {
-      username: 'user',
-      password: 'user123',
-      roleId: userRole.id,
-    },
-  })
+await prisma.user.upsert({
+  where: { username: 'admin' },
+  update: {
+    password: hashedAdminPassword,
+    roleId: adminRole.id,
+  },
+  create: {
+    username: 'admin',
+    password: hashedAdminPassword,
+    roleId: adminRole.id,
+  },
+})
+
+await prisma.user.upsert({
+  where: { username: 'user' },
+  update: {
+    password: hashedUserPassword,
+    roleId: userRole.id,
+  },
+  create: {
+    username: 'user',
+    password: hashedUserPassword,
+    roleId: userRole.id,
+  },
+})
 
   console.log('Seed completed')
 }

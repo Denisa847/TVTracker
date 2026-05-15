@@ -11,27 +11,124 @@ import LiveDemoPage from './pages/LiveDemoPage'
 import RealtimeDemoPage from './pages/RealtimeDemoPage'
 import { AuthProvider } from './context/AuthContext'
 import ChatPage from './pages/ChatPage'
+import ProtectedRoute from './components/ProtectedRoute'
+
+// function App() {
+//   return (
+//      <AuthProvider>
+//     <WatchProvider>
+//     <BrowserRouter>
+//       <Routes>
+//         <Route path="/" element={<HomePage />} />
+//         <Route path="/login" element={<LoginPage />} />
+//         <Route path="/register" element={<RegisterPage />} />
+//         <Route path="/watchlist" element={ <ProtectedRoute><WatchListPage /></ProtectedRoute>} />
+//         <Route path="/watch/:id" element={<ProtectedRoute><WatchDetailPage /></ProtectedRoute>} />
+//         <Route path="/add" element={<ProtectedRoute><WatchFormPage /></ProtectedRoute>} />
+//         <Route path="/edit/:id" element={<ProtectedRoute><WatchFormPage /></ProtectedRoute>}/>
+//         <Route path="/statistics" element={<ProtectedRoute><StatisticsPage /></ProtectedRoute>} />
+//         <Route path="/live-demo" element={<ProtectedRoute><LiveDemoPage /></ProtectedRoute>} />
+//         <Route path="/realtime-demo" element={<ProtectedRoute><RealtimeDemoPage /></ProtectedRoute>} />
+//         <Route path="/chat" element={<ProtectedRoute><ChatPage /></ProtectedRoute>} />
+//       </Routes>
+//     </BrowserRouter>
+//     </WatchProvider>
+//     </AuthProvider>
+//   )
+// }
+
+function ProtectedWatchPage({ children }) {
+  return (
+    <ProtectedRoute>
+      <WatchProvider>
+        {children}
+      </WatchProvider>
+    </ProtectedRoute>
+  )
+}
 
 function App() {
   return (
-     <AuthProvider>
-    <WatchProvider>
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
-        <Route path="/watchlist" element={<WatchListPage />} />
-        <Route path="/watch/:id" element={<WatchDetailPage />} />
-        <Route path="/add" element={<WatchFormPage />} />
-        <Route path="/edit/:id" element={<WatchFormPage />} />
-        <Route path="/statistics" element={<StatisticsPage />} />
-        <Route path="/live-demo" element={<LiveDemoPage />} />
-        <Route path="/realtime-demo" element={<RealtimeDemoPage />} />
-        <Route path="/chat" element={<ChatPage />} />
-      </Routes>
-    </BrowserRouter>
-    </WatchProvider>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+
+          <Route
+            path="/watchlist"
+            element={
+              <ProtectedWatchPage>
+                <WatchListPage />
+              </ProtectedWatchPage>
+            }
+          />
+
+          <Route
+            path="/watch/:id"
+            element={
+              <ProtectedWatchPage>
+                <WatchDetailPage />
+              </ProtectedWatchPage>
+            }
+          />
+
+          <Route
+            path="/add"
+            element={
+              <ProtectedWatchPage>
+                <WatchFormPage />
+              </ProtectedWatchPage>
+            }
+          />
+
+          <Route
+            path="/edit/:id"
+            element={
+              <ProtectedWatchPage>
+                <WatchFormPage />
+              </ProtectedWatchPage>
+            }
+          />
+
+          <Route
+            path="/statistics"
+            element={
+              <ProtectedWatchPage>
+                <StatisticsPage />
+              </ProtectedWatchPage>
+            }
+          />
+
+          <Route
+            path="/live-demo"
+            element={
+              <ProtectedWatchPage>
+                <LiveDemoPage />
+              </ProtectedWatchPage>
+            }
+          />
+
+          <Route
+            path="/realtime-demo"
+            element={
+              <ProtectedWatchPage>
+                <RealtimeDemoPage />
+              </ProtectedWatchPage>
+            }
+          />
+
+          <Route
+            path="/chat"
+            element={
+              <ProtectedWatchPage>
+                <ChatPage />
+              </ProtectedWatchPage>
+            }
+          />
+        </Routes>
+      </BrowserRouter>
     </AuthProvider>
   )
 }

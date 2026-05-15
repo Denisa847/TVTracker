@@ -8,7 +8,7 @@ import { useAuth } from '../context/AuthContext'
 
 const API_URL =
   import.meta.env.VITE_API_URL ||
-  `http://${window.location.hostname}:${import.meta.env.VITE_API_PORT}/api`
+  `https://${window.location.hostname}:${import.meta.env.VITE_API_PORT}/api`
 
 function WatchListPage() {
   const navigate = useNavigate()
@@ -17,7 +17,7 @@ function WatchListPage() {
 const [filterStatus, setFilterStatus] = useState('')
 const [filteredItems, setFilteredItems] = useState(null)
 const [filterGenre, setFilterGenre] = useState('')
-const { hasPermission } = useAuth()
+const { user,hasPermission, logout } = useAuth()
 
   const {
     watchItems,
@@ -77,6 +77,11 @@ const visibleItems = filteredItems
     }
   }
 
+  const handleLogout = () => {
+  logout()
+  navigate('/login')
+}
+
   const handleFilter = async () => {
   const params = new URLSearchParams()
 
@@ -85,11 +90,22 @@ const visibleItems = filteredItems
   if (filterGenre) params.append('genre', filterGenre)
 
   const response = await fetch(
-  `${API_URL}/watch-items/filter/search?${params.toString()}`
+  `${API_URL}/watch-items/filter/search?${params.toString()}`,
+  {
+    headers: {
+      Authorization: `Bearer ${localStorage.getItem('token')}`,
+    }
+  }
 )
-  const data = await response.json()
-  setFilteredItems(data.data)
-  setSearchParams({ page: '1' })
+  if (!response.ok) {
+  const errorData = await response.json().catch(() => ({}))
+  setFilteredItems([])
+  return
+}
+
+const data = await response.json()
+setFilteredItems(data.data)
+setSearchParams({ page: '1' })
 }
 
 const handleClearFilter = () => {
@@ -108,11 +124,29 @@ const handleClearFilter = () => {
       <div className="watchlist-overlay">
     <div className="watchlist-container">
       <div className="watchlist-header">
+        <div className="top-user-actions">
+    <div className="user-badge">
+      <span className="user-avatar">
+        {user?.username?.charAt(0).toUpperCase()}
+      </span>
+
+      <div className="user-info">
+        <span className="user-name">{user?.username}</span>
+        <span className="user-role">{user?.role || 'User'}</span>
+      </div>
+    </div>
+
+    <button className="logout-btn" onClick={handleLogout}>
+      LOGOUT
+    </button>
+  </div>
+
       <h1 className="watchlist-title">My WatchList  </h1>
       {/* <button className="stats-top-btn" onClick={() => navigate('/live-demo')}>
          LIVE DEMO
          </button> */}
-           <button className="stats-top-btn" onClick={() => navigate('/chat')}>
+
+      <button className="stats-top-btn" onClick={() => navigate('/chat')}>
         CHAT
       </button>
 

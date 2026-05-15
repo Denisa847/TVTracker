@@ -4,11 +4,11 @@ import { io } from 'socket.io-client'
 const WatchContext = createContext()
 
 const API_URL =  import.meta.env.VITE_API_URL ||
-  `http://${window.location.hostname}:${import.meta.env.VITE_API_PORT}/api`
+  `https://${window.location.hostname}:${import.meta.env.VITE_API_PORT}/api`
 
 const SOCKET_URL =
   import.meta.env.VITE_SOCKET_URL ||
-  `http://${window.location.hostname}:${import.meta.env.VITE_API_PORT}`
+  `https://${window.location.hostname}:${import.meta.env.VITE_API_PORT}`
 
 export function WatchProvider({ children }) {
   const [watchItems, setWatchItems] = useState([])
@@ -18,8 +18,17 @@ export function WatchProvider({ children }) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
-  //add this part for offline view, delete if does not work
   const [isOnline, setIsOnline] = useState(true)
+
+const getAuthHeaders = useCallback(() => ({
+  'Content-Type': 'application/json',
+  Authorization: `Bearer ${localStorage.getItem('token')}`,
+}), [])
+
+const getOnlyAuthHeader = useCallback(() => ({
+  Authorization: `Bearer ${localStorage.getItem('token')}`,
+}), [])
+
 
 const saveItemsToLocalStorage = (items) => {
   localStorage.setItem('offlineWatchItems', JSON.stringify(items))
@@ -30,7 +39,7 @@ const getItemsFromLocalStorage = () => {
   return savedItems ? JSON.parse(savedItems) : []
 }
 
-//queue state 
+
 const [pendingOperations, setPendingOperations] = useState(() => {
   const saved = localStorage.getItem('pendingWatchOperations')
   return saved ? JSON.parse(saved) : []
@@ -58,7 +67,9 @@ const checkServerHealth = useCallback(async () => {
   
   //offline
   const fetchAllWatchItems = useCallback(async () => {
-  const response = await fetch(`${API_URL}/watch-items/all`)
+  const response = await fetch(`${API_URL}/watch-items/all`, {
+    headers: getOnlyAuthHeader(),
+    })
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}))
@@ -68,7 +79,7 @@ const checkServerHealth = useCallback(async () => {
   const data = await response.json()
   saveItemsToLocalStorage(data.data)
   return data.data
-}, [])
+}, [getOnlyAuthHeader])
 
 
   //offline handle
@@ -78,7 +89,10 @@ const checkServerHealth = useCallback(async () => {
     setError('')
 
     const response = await fetch(
-      `${API_URL}/watch-items?page=${page}&limit=${limit}`
+      `${API_URL}/watch-items?page=${page}&limit=${limit}`,
+       {
+    headers: getOnlyAuthHeader(),
+  }
     )
 
     if (!response.ok) {
@@ -107,28 +121,16 @@ const checkServerHealth = useCallback(async () => {
     setTotalPages(Math.ceil(savedItems.length / limit) || 1)
     setTotalItems(savedItems.length)
     setIsOnline(false)
-    //setError(savedItems.length ? 'Showing offline data' : 'Failed to fetch')
     setError(savedItems.length ? '' : 'Failed to fetch')
   } finally {
     setLoading(false)
   }
-}, [fetchAllWatchItems])
-
-//old
-  // const getItemById = useCallback(async (id) => {
-  //   const response = await fetch(`${API_URL}/watch-items/${id}`)
-
-  //   if (!response.ok) {
-  //     const errorData = await response.json().catch(() => ({}))
-  //     throw new Error(errorData.message || 'Failed to fetch item')
-  //   }
-
-  //   return await response.json()
-  // }, [])
+}, [fetchAllWatchItems, getOnlyAuthHeader])
 
   const getItemById = useCallback(async (id) => {
   try {
-    const response = await fetch(`${API_URL}/watch-items/${id}`)
+    const response = await fetch(`${API_URL}/watch-items/${id}`, {
+  headers: getOnlyAuthHeader(),})
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}))
@@ -146,7 +148,7 @@ const checkServerHealth = useCallback(async () => {
 
     throw new Error('Item not found')
   }
-}, [])
+}, [getOnlyAuthHeader])
 
 
   //this should work for add offline(I hope) :)
@@ -154,9 +156,7 @@ const checkServerHealth = useCallback(async () => {
   try {
     const response = await fetch(`${API_URL}/watch-items`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: getAuthHeaders(),
       body: JSON.stringify(newItem),
     })
 
@@ -227,7 +227,7 @@ if (duplicateLocalItem) {
     setTotalPages(Math.ceil(updatedLocalItems.length / 4))
     setIsOnline(false)
   }
-}, [currentPage, fetchWatchItems, fetchAllWatchItems, pendingOperations])
+}, [currentPage, fetchWatchItems, fetchAllWatchItems, pendingOperations, getAuthHeaders])
 
 
 const syncPendingOperations = useCallback(async () => {
@@ -243,9 +243,7 @@ const syncPendingOperations = useCallback(async () => {
       if (operation.type === 'create') {
         const response = await fetch(`${API_URL}/watch-items`, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
+          headers: getAuthHeaders(),
           body: JSON.stringify(operation.payload),
         })
 
@@ -268,9 +266,7 @@ const syncPendingOperations = useCallback(async () => {
       if (operation.type === 'update') {
   const response = await fetch(`${API_URL}/watch-items/${operation.id}`, {
     method: 'PUT',
-    headers: {
-      'Content-Type': 'application/json',
-    },
+    headers: getAuthHeaders(),
     body: JSON.stringify(operation.payload),
   })
 
@@ -288,6 +284,7 @@ const syncPendingOperations = useCallback(async () => {
        if (operation.type === 'delete') {
         const response = await fetch(`${API_URL}/watch-items/${operation.id}`, {
           method: 'DELETE',
+          headers: getOnlyAuthHeader(),
         })
 
         if (!response.ok) {
@@ -315,14 +312,14 @@ const syncPendingOperations = useCallback(async () => {
   currentPage,
   fetchWatchItems,
   fetchAllWatchItems,
+  getAuthHeaders,
+  getOnlyAuthHeader,
 ])
 const updateItem = useCallback(async (id, updatedItem) => {
   try {
     const response = await fetch(`${API_URL}/watch-items/${id}`, {
       method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+       headers: getAuthHeaders(),
       body: JSON.stringify(updatedItem),
     })
 
@@ -409,6 +406,7 @@ const updateItem = useCallback(async (id, updatedItem) => {
   fetchWatchItems,
   fetchAllWatchItems,
   pendingOperations,
+  getAuthHeaders,
 ])
 
 
@@ -420,6 +418,7 @@ const deleteItem = useCallback(async (id) => {
   try {
     const response = await fetch(`${API_URL}/watch-items/${id}`, {
       method: 'DELETE',
+      headers: getOnlyAuthHeader(),
     })
 
     if (!response.ok) {
@@ -500,30 +499,9 @@ const deleteItem = useCallback(async (id) => {
   pendingOperations,
   fetchWatchItems,
   fetchAllWatchItems,
+  getOnlyAuthHeader,
+
 ])
-
-
-  // const deleteItem = useCallback(async (id) => {
-  //   const response = await fetch(`${API_URL}/watch-items/${id}`, {
-  //     method: 'DELETE',
-  //   })
-
-  //   if (!response.ok) {
-  //     const errorData = await response.json().catch(() => ({}))
-  //     throw new Error(errorData.message || 'Failed to delete item')
-  //   }
-
-  //   const newPage = watchItems.length === 1 && currentPage > 1
-  //     ? currentPage - 1
-  //     : currentPage
-
-  //   await fetchWatchItems(newPage)
-  // }, [watchItems.length, currentPage, fetchWatchItems])
-
-  // useEffect(() => {
-  //   fetchWatchItems(1)
-  // }, [fetchWatchItems])
-
 
   //I added this for sockets, delete if does not work
   useEffect(() => {

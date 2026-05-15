@@ -7,11 +7,12 @@ import heroImg from '../assets/hero.png'
 
 const API_URL =
   import.meta.env.VITE_API_URL ||
-  `http://${window.location.hostname}:${import.meta.env.VITE_API_PORT}/api`
+  `https://${window.location.hostname}:${import.meta.env.VITE_API_PORT}/api`
+  
 
 const SOCKET_URL =
   import.meta.env.VITE_SOCKET_URL ||
-  `http://${window.location.hostname}:${import.meta.env.VITE_API_PORT}`
+  `https://${window.location.hostname}:${import.meta.env.VITE_API_PORT}`
 
 const socket=io(SOCKET_URL)
 function ChatPage(){
