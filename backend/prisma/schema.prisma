@@ -49,17 +49,6 @@ model Status {
 }
 
 
-model User {
-  id        Int      @id @default(autoincrement())
-  username  String   @unique
-  password  String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  roleId    Int
-  role      Role     @relation(fields: [roleId], references: [id])
-}
-
 model Role {
   id          Int          @id @default(autoincrement())
   name        String       @unique
@@ -75,4 +64,30 @@ model Permission {
   role   Role   @relation(fields: [roleId], references: [id])
 
   @@unique([action, roleId])
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  username  String   @unique
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  roleId    Int
+  role      Role     @relation(fields: [roleId], references: [id])
+
+  resetToken        String?
+  resetTokenExpires DateTime?
+
+  sessions Session[]
+}
+
+model Session {
+  id        Int      @id @default(autoincrement())
+  token     String   @unique
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

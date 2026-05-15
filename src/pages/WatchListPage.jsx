@@ -61,10 +61,6 @@ const visibleItems = filteredItems
     }
   }, [currentPage, pageTotal, setSearchParams])
 
-  // const startIndex = (currentPage - 1) * itemsPerPage
-  // const endIndex = startIndex + itemsPerPage
-  // const currentItems = watchItems.slice(startIndex, endIndex)
-
   const goToPreviousPage = () => {
     if (currentPage > 1) {
       setSearchParams({ page: String(currentPage - 1) })
@@ -77,10 +73,10 @@ const visibleItems = filteredItems
     }
   }
 
-  const handleLogout = () => {
-  logout()
+  const handleLogout = async () => {
+  await logout()
   navigate('/login')
-}
+  }
 
   const handleFilter = async () => {
   const params = new URLSearchParams()

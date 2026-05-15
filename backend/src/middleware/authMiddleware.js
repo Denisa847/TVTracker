@@ -1,6 +1,8 @@
 import jwt from 'jsonwebtoken'
+import prisma from '../lib/prisma.js'
 
-export function authenticateToken(req, res, next) {
+
+export async function authenticateToken(req, res, next) {
   const authHeader = req.headers.authorization
   const token = authHeader && authHeader.split(' ')[1]
 
@@ -10,6 +12,23 @@ export function authenticateToken(req, res, next) {
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET)
+
+    const session = await prisma.session.findUnique({
+      where: { token },
+    })
+
+    if (!session) {
+      return res.status(403).json({ message: 'Session expired or logged out' })
+    }
+
+    if (session.expiresAt < new Date()) {
+      await prisma.session.delete({
+        where: { token },
+      })
+
+      return res.status(403).json({ message: 'Session expired' })
+    }
+
     req.user = decoded
     next()
   } catch {
@@ -25,3 +44,4 @@ export function authorizePermission(permission){
         next()
     }
 }
+

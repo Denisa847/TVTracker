@@ -53,11 +53,59 @@ export function AuthProvider({ children }) {
   return await response.json()
 }
 
-  const logout = () => {
-    localStorage.removeItem('loggedUser')
-    localStorage.removeItem('token')
-    setUser(null)
+
+const forgotPassword = async (username) => {
+  const response = await fetch(`${API_URL}/auth/forgot-password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username }),
+  })
+
+  const data = await response.json().catch(() => ({}))
+
+  if (!response.ok) {
+    throw new Error(data.message || 'Failed to generate reset token')
   }
+
+  return data
+}
+
+const resetPassword = async (token, newPassword) => {
+  const response = await fetch(`${API_URL}/auth/reset-password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ token, newPassword }),
+  })
+
+  const data = await response.json().catch(() => ({}))
+
+  if (!response.ok) {
+    throw new Error(data.message || 'Failed to reset password')
+  }
+
+  return data
+}
+
+  const logout = async () => {
+  const token = localStorage.getItem('token')
+
+  try {
+    if (token) {
+      await fetch(`${API_URL}/auth/logout`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+    }
+  } catch (err) {
+    console.error('Logout failed:', err.message)
+  }
+
+  localStorage.removeItem('loggedUser')
+  localStorage.removeItem('token')
+  setUser(null)
+}
 
   useEffect(() => {
   if (!user) return
@@ -67,8 +115,8 @@ export function AuthProvider({ children }) {
   const resetTimer = () => {
     clearTimeout(timeoutId)
 
-    timeoutId = setTimeout(() => {
-      logout()
+    timeoutId = setTimeout(async() => {
+      await logout()
       window.location.href = '/login'
     }, 1 * 60 * 1000) // 1 minute for demo
   }
@@ -94,7 +142,7 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, login, register, logout, hasPermission }}>
+    <AuthContext.Provider value={{ user, login, register, logout, forgotPassword,resetPassword, hasPermission }}>
       {children}
     </AuthContext.Provider>
   )

@@ -73,6 +73,10 @@ function LoginPage() {
             onChange={handleChange}
           />
 
+          <p className="auth-switch">
+            Forgot password? <Link to="/forgot-password">Reset it</Link>
+            </p>
+
           <button type="submit">Log In</button>
         </form>
 
