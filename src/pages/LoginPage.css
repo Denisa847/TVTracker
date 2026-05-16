@@ -79,3 +79,41 @@
   font-size: 13px;
   margin-bottom: 12px;
 }
+
+.resend-code-text {
+  margin-top: 12px;
+  text-align: center;
+  color: #ffd369;
+  cursor: pointer;
+  font-size: 14px;
+  text-decoration: underline;
+}
+
+.back-login-text {
+  margin-top: 8px;
+  text-align: center;
+  color: #ddd;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.back-login-text:hover {
+  color: white;
+  text-decoration: underline;
+}
+
+.forgot-password {
+  margin-top: 4px;
+  margin-bottom: 8px;
+  text-align: right;
+  font-size: 13px;
+}
+
+.forgot-password a {
+  color: #ddd;
+  text-decoration: none;
+}
+
+.forgot-password a:hover {
+  text-decoration: underline;
+}

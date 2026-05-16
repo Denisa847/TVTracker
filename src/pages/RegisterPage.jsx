@@ -46,7 +46,7 @@ function RegisterPage() {
     }
 
      try {
-      await register(formData.username, formData.password)
+      await register(formData.username, formData.email, formData.password)
       await login(formData.username, formData.password)
       navigate('/watchlist')
     } catch (err) {

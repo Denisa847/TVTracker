@@ -22,27 +22,51 @@ export function AuthProvider({ children }) {
 
   const login = async (username, password) => {
     const response = await fetch(`${API_URL}/auth/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, password }),
-    })
-
-    if (!response.ok) {
-      throw new Error('Invalid username or password')
-    }
-
-    const data = await response.json()
-    localStorage.setItem('token', data.token)
-    localStorage.setItem('loggedUser', JSON.stringify(data.user))
-    setUser(data.user)
-    return data.user
-  }
-
-  const register = async (username, password) => {
-  const response = await fetch(`${API_URL}/auth/register`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ username, password }),
+  })
+
+  const data = await response.json().catch(() => ({}))
+
+  if (!response.ok) {
+    throw new Error(data.message || 'Invalid username or password')
+  }
+
+  if (data.token && data.user) {
+    localStorage.setItem('token', data.token)
+    localStorage.setItem('loggedUser', JSON.stringify(data.user))
+    setUser(data.user)
+  }
+
+  return data
+}
+
+const verifyLoginCode = async (username, code) => {
+  const response = await fetch(`${API_URL}/auth/verify-login-code`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, code }),
+  })
+
+  const data = await response.json().catch(() => ({}))
+
+  if (!response.ok) {
+    throw new Error(data.message || 'Invalid or expired login code')
+  }
+
+  localStorage.setItem('token', data.token)
+  localStorage.setItem('loggedUser', JSON.stringify(data.user))
+  setUser(data.user)
+
+  return data.user
+}
+
+  const register = async (username, email, password) => {
+  const response = await fetch(`${API_URL}/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, email, password }),
   })
 
   if (!response.ok) {
@@ -53,28 +77,39 @@ export function AuthProvider({ children }) {
   return await response.json()
 }
 
+const forgotPassword = async (identifier) => {
+  const isEmail = identifier.includes('@')
 
-const forgotPassword = async (username) => {
   const response = await fetch(`${API_URL}/auth/forgot-password`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username }),
+    body: JSON.stringify(
+      isEmail
+        ? { email: identifier }
+        : { username: identifier }
+    ),
   })
 
   const data = await response.json().catch(() => ({}))
 
   if (!response.ok) {
-    throw new Error(data.message || 'Failed to generate reset token')
+    throw new Error(data.message || 'Failed to generate reset code')
   }
 
   return data
 }
 
-const resetPassword = async (token, newPassword) => {
+const resetPassword = async (identifier, code, newPassword) => {
+  const isEmail = identifier.includes('@')
+
   const response = await fetch(`${API_URL}/auth/reset-password`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ token, newPassword }),
+    body: JSON.stringify(
+      isEmail
+        ? { email: identifier, code, newPassword }
+        : { username: identifier, code, newPassword }
+    ),
   })
 
   const data = await response.json().catch(() => ({}))
@@ -86,7 +121,7 @@ const resetPassword = async (token, newPassword) => {
   return data
 }
 
-  const logout = async () => {
+const logout = async () => {
   const token = localStorage.getItem('token')
 
   try {
@@ -142,7 +177,7 @@ const resetPassword = async (token, newPassword) => {
   }
 
   return (
-    <AuthContext.Provider value={{ user, login, register, logout, forgotPassword,resetPassword, hasPermission }}>
+    <AuthContext.Provider value={{ user, login, verifyLoginCode,register, logout, forgotPassword,resetPassword, hasPermission }}>
       {children}
     </AuthContext.Provider>
   )
@@ -151,3 +186,4 @@ const resetPassword = async (token, newPassword) => {
 export function useAuth() {
   return useContext(AuthContext)
 }
+

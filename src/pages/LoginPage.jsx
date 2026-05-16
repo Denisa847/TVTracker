@@ -6,14 +6,19 @@ import { useAuth } from '../context/AuthContext'
 
 function LoginPage() {
   const navigate = useNavigate()
-  const { login } = useAuth()
+  const { login, verifyLoginCode } = useAuth()
+  const [loading, setLoading] = useState(false)
+
 
   const [formData, setFormData] = useState({
-    username: '',
-    password: '',
-  })
+  username: '',
+  password: '',
+  code: '',
+})
 
   const [error, setError] = useState('')
+  const [message, setMessage] = useState('')
+  const [codeStep, setCodeStep] = useState(false)
 
   const handleChange = (e) => {
     const { name, value } = e.target
@@ -26,21 +31,73 @@ function LoginPage() {
   }
 
   const handleSubmit = async (e) => {
-    e.preventDefault()
+     e.preventDefault()
+     setError('')
+    setMessage('')
 
-    if (!formData.username.trim() || !formData.password.trim()) {
-      setError('Please fill in username and password.')
+    if (!codeStep) {
+      if (!formData.username.trim() || !formData.password.trim()) {
+        setError('Please fill in username and password.')
+        return
+      }
+
+      try {
+        setLoading(true)
+        
+        const data = await login(formData.username, formData.password)
+        if (data.token) {
+          navigate('/watchlist')
+          return
+        }
+        setCodeStep(true)
+        setMessage('Verification code sent to your email.')
+       
+      } catch (err) {
+        setError(err.message)
+      } finally {
+        setLoading(false)
+      }
+
       return
     }
 
-     try {
-      await login(formData.username, formData.password)
+    if (!formData.code.trim()) {
+      setError('Please enter the verification code.')
+      return
+    }
+
+    try {
+      await verifyLoginCode(formData.username, formData.code)
       navigate('/watchlist')
     } catch (err) {
       setError(err.message)
-
     }
   }
+
+  const handleResendCode = async () => {
+  setError('')
+  setMessage('')
+
+  if (!formData.username.trim() || !formData.password.trim()) {
+    setError('Missing username or password. Please log in again.')
+    setCodeStep(false)
+    return
+  }
+
+  try {
+    setLoading(true)
+    await login(formData.username, formData.password)
+    setMessage('A new verification code was sent to your email.')
+    setFormData((prev) => ({
+      ...prev,
+      code: '',
+    }))
+  } catch (err) {
+    setError(err.message)
+  } finally {
+    setLoading(false)
+  }
+}
 
   return (
     <div
@@ -51,38 +108,85 @@ function LoginPage() {
         <h1>Log in</h1>
 
         {error && <p className="error-message">{error}</p>}
+        {message && <p style={{ color: 'lightgreen', textAlign: 'center' }}>{message}</p>}
 
         <form className="auth-form" onSubmit={handleSubmit}>
-          <label htmlFor="username">Username</label>
-          <input
-            id="username"
-            type="text"
-            name="username"
-            placeholder="Type your username"
-            value={formData.username}
-            onChange={handleChange}
-          />
+          {!codeStep ? (
+            <>
+              <label htmlFor="username">Username</label>
+              <input
+                id="username"
+                type="text"
+                name="username"
+                placeholder="Type your username"
+                value={formData.username}
+                onChange={handleChange}
+              />
 
-          <label htmlFor="password">Password</label>
-          <input
-            id="password"
-            type="password"
-            name="password"
-            placeholder="Type your password"
-            value={formData.password}
-            onChange={handleChange}
-          />
+              <label htmlFor="password">Password</label>
+              <input
+                id="password"
+                type="password"
+                name="password"
+                placeholder="Type your password"
+                value={formData.password}
+                onChange={handleChange}
+              />
 
-          <p className="auth-switch">
-            Forgot password? <Link to="/forgot-password">Reset it</Link>
-            </p>
+              <p className="forgot-password">
+                <Link to="/forgot-password">Forgot password?</Link>
+              </p>
 
-          <button type="submit">Log In</button>
+              <button type="submit" disabled={loading}>
+                 {loading ? 'Waiting...' : 'Verify'}
+                 </button>
+            </>
+          ) : (
+            <>
+              <label htmlFor="code">Email Verification Code</label>
+              <input
+                id="code"
+                type="text"
+                name="code"
+                placeholder="Type the code from your email"
+                value={formData.code}
+                onChange={handleChange}
+              />
+
+              <button type="submit">Verify</button>
+
+              <p
+              className="resend-code-text"
+              onClick={loading ? undefined : handleResendCode}>
+                 {loading ? 'Sending...' : 'Resend Code'}</p>
+            </>
+          )}
         </form>
+        
+        {!codeStep && (
+  <p className="auth-switch">
+    Don&apos;t have an account? <Link to="/register">Register</Link>
+  </p>
+)}
 
-        <p className="auth-switch">
-          Don&apos;t have an account? <Link to="/register">Register</Link>
-        </p>
+
+         {codeStep && (
+  <p
+    className="back-login-text"
+    onClick={() => {
+      setCodeStep(false)
+      setError('')
+      setMessage('')
+      setFormData((prev) => ({
+        ...prev,
+        code: '',
+      }))
+    }}
+  >
+    Back
+  </p>
+)}
+
       </div>
     </div>
   )

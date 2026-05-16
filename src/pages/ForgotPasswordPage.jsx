@@ -8,32 +8,39 @@ function ForgotPasswordPage() {
   const navigate = useNavigate()
   const { forgotPassword } = useAuth()
 
-  const [username, setUsername] = useState('')
+  const [identifier, setIdentifier] = useState('')
   const [error, setError] = useState('')
-  const [resetToken, setResetToken] = useState('')
+  const [message, setMessage] = useState('')
+  const [resetCode, setResetCode] = useState('')
 
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
-    setResetToken('')
+    setMessage('')
+    setResetCode('')
 
-    if (!username.trim()) {
-      setError('Please enter your username.')
+    if (!identifier.trim()) {
+      setError('Please enter your email or username.')
       return
     }
 
     try {
-      const data = await forgotPassword(username.trim())
-      setResetToken(data.resetToken)
+      const data = await forgotPassword(identifier.trim())
+
+      setMessage(data.message)
+
+      if (data.resetCode) {
+        setResetCode(data.resetCode)
+      } else {
+        setTimeout(() => {
+          navigate('/reset-password', {
+            state: { identifier: identifier.trim() },
+          })
+        }, 1000)
+      }
     } catch (err) {
       setError(err.message)
     }
-  }
-
-  const goToResetPassword = () => {
-    navigate('/reset-password', {
-      state: { token: resetToken },
-    })
   }
 
   return (
@@ -45,27 +52,35 @@ function ForgotPasswordPage() {
         <h1>Forgot Password</h1>
 
         {error && <p className="forgot-error">{error}</p>}
+        {message && <p className="forgot-success">{message}</p>}
 
         <form className="forgot-form" onSubmit={handleSubmit}>
-          <label htmlFor="username">Username</label>
+          <label htmlFor="identifier">Email or Username</label>
 
           <input
-            id="username"
+            id="identifier"
             type="text"
-            placeholder="Type your username"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
+            placeholder="Type your email or username"
+            value={identifier}
+            onChange={(e) => setIdentifier(e.target.value)}
           />
 
-          <button type="submit">Generate Reset Token</button>
+          <button type="submit">Send Reset Code</button>
         </form>
 
-        {resetToken && (
+        {resetCode && (
           <div className="token-box">
-            <p className="token-title">Reset token:</p>
-            <p className="token-value">{resetToken}</p>
+            <p className="token-title">Demo reset code:</p>
+            <p className="token-value">{resetCode}</p>
+            <p>This code is shown because this account has no email.</p>
 
-            <button onClick={goToResetPassword}>
+            <button
+              onClick={() =>
+                navigate('/reset-password', {
+                  state: { identifier: identifier.trim(), code: resetCode },
+                })
+              }
+            >
               Continue to Reset Password
             </button>
           </div>

@@ -1,7 +1,7 @@
 import prisma from '../lib/prisma.js'
 import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
-import crypto from 'crypto'
+import { sendResetCode, sendLoginCode } from '../lib/email.js'
 
 export async function login(req, res) {
   const { username, password } = req.body
@@ -21,18 +21,20 @@ export async function login(req, res) {
     },
   })
 
-   if (!user) {
+  if (!user) {
     return res.status(401).json({ message: 'Invalid username or password' })
   }
 
   const passwordIsValid = await bcrypt.compare(password, user.password)
-  if(!passwordIsValid){
-     return res.status(401).json({ message: 'Invalid username or password' })
+
+  if (!passwordIsValid) {
+    return res.status(401).json({ message: 'Invalid username or password' })
   }
 
-  const permissions = user.role.permissions.map((p) => p.action)
+ const permissions = user.role.permissions.map((p) => p.action)
 
-  const token=jwt.sign(
+if (!user.email && user.role.name === 'admin') {
+  const token = jwt.sign(
     {
       id: user.id,
       username: user.username,
@@ -43,7 +45,7 @@ export async function login(req, res) {
     { expiresIn: process.env.JWT_EXPIRES_IN || '1h' }
   )
 
-   await prisma.session.create({
+  await prisma.session.create({
     data: {
       token,
       userId: user.id,
@@ -51,22 +53,116 @@ export async function login(req, res) {
     },
   })
 
+  return res.json({
+    token,
+    user: {
+      id: user.id,
+      username: user.username,
+      email: user.email,
+      role: user.role.name,
+      permissions,
+    },
+  })
+}
+
+if (!user.email) {
+  return res.status(400).json({ message: 'This user does not have an email set' })
+}
+
+const loginCode = Math.floor(100000 + Math.random() * 900000).toString()
+const loginCodeExpires = new Date(Date.now() + 10 * 60 * 1000)
+
+await prisma.user.update({
+  where: { id: user.id },
+  data: {
+    loginCode,
+    loginCodeExpires,
+  },
+})
+
+await sendLoginCode(user.email, loginCode)
+
+return res.json({
+  message: 'Login code sent to your email',
+  username: user.username,
+})
+
+}
+
+export async function verifyLoginCode(req, res) {
+  const { username, code } = req.body
+
+  if (!username || !code) {
+    return res.status(400).json({ message: 'Username and code are required' })
+  }
+
+  const user = await prisma.user.findFirst({
+    where: {
+      username,
+      loginCode: code,
+      loginCodeExpires: {
+        gt: new Date(),
+      },
+    },
+    include: {
+      role: {
+        include: {
+          permissions: true,
+        },
+      },
+    },
+  })
+
+  if (!user) {
+    return res.status(400).json({ message: 'Invalid or expired login code' })
+  }
+
+  const permissions = user.role.permissions.map((p) => p.action)
+
+  const token = jwt.sign(
+    {
+      id: user.id,
+      username: user.username,
+      role: user.role.name,
+      permissions,
+    },
+    process.env.JWT_SECRET,
+    { expiresIn: process.env.JWT_EXPIRES_IN || '1h' }
+  )
+
+  await prisma.session.create({
+    data: {
+      token,
+      userId: user.id,
+      expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+    },
+  })
+
+  await prisma.user.update({
+    where: { id: user.id },
+    data: {
+      loginCode: null,
+      loginCodeExpires: null,
+    },
+  })
+
   res.json({
     token,
-    user:{
-    id: user.id,
-    username: user.username,
-    role: user.role.name,
-    permissions,
+    user: {
+      id: user.id,
+      username: user.username,
+      email: user.email,
+      role: user.role.name,
+      permissions,
     },
   })
 }
 
 export async function register(req, res) {
-  const { username, password } = req.body
+  const { username, email,password } = req.body
 
-  if (!username || !password) {
-    return res.status(400).json({ message: 'Username and password are required' })
+  if (!username || !email || !password) {
+    return res.status(400).json({ message: 'Username, email and password are required' })
   }
 
   const existingUser = await prisma.user.findUnique({
@@ -85,11 +181,18 @@ export async function register(req, res) {
   return res.status(500).json({ message: 'Default user role not found' })
 }
 
+  const existingEmail = await prisma.user.findUnique({where: { email },})
+  
+  if (existingEmail) {
+    return res.status(400).json({ message: 'Email already exists' })
+  }
+
   const hashedPassword = await bcrypt.hash(password, 10)
 
   const user = await prisma.user.create({
     data: {
       username,
+      email,
       password: hashedPassword,
       roleId: userRole.id,
     },
@@ -100,6 +203,7 @@ export async function register(req, res) {
     user: {
       id: user.id,
       username: user.username,
+      email: user.email,
     },
   })
 }
@@ -117,49 +221,68 @@ export async function logout(req, res) {
   res.json({ message: 'Logged out successfully' })
 }
 
-
 export async function forgotPassword(req, res) {
-  const { username } = req.body
+  const { email, username } = req.body
 
-  if (!username) {
-    return res.status(400).json({ message: 'Username is required' })
+  if (!email && !username) {
+    return res.status(400).json({ message: 'Email or username is required' })
   }
 
-  const user = await prisma.user.findUnique({
-    where: { username },
+  const user = await prisma.user.findFirst({
+    where: {
+      OR: [
+        email ? { email } : undefined,
+        username ? { username } : undefined,
+      ].filter(Boolean),
+    },
   })
 
   if (!user) {
     return res.status(404).json({ message: 'User not found' })
   }
 
-  const resetToken = crypto.randomBytes(32).toString('hex')
-  const resetTokenExpires = new Date(Date.now() + 15 * 60 * 1000)
+  const resetCode = Math.floor(100000 + Math.random() * 900000).toString()
+  const resetCodeExpires = new Date(Date.now() + 15 * 60 * 1000)
 
   await prisma.user.update({
     where: { id: user.id },
     data: {
-      resetToken,
-      resetTokenExpires,
+      resetToken: resetCode,
+      resetTokenExpires: resetCodeExpires,
     },
   })
 
-  res.json({
-    message: 'Password reset token generated',
-    resetToken,
+  if (user.email) {
+    await sendResetCode(user.email, resetCode)
+
+    return res.json({
+      message: 'Reset code sent to your email.',
+      hasEmail: true,
+    })
+  }
+
+  return res.json({
+    message: 'This account has no email. Demo reset code generated.',
+    resetCode,
+    hasEmail: false,
   })
 }
 
-export async function resetPassword(req, res) {
-  const { token, newPassword } = req.body
 
-  if (!token || !newPassword) {
-    return res.status(400).json({ message: 'Token and new password are required' })
+export async function resetPassword(req, res) {
+  const { email, username, code, newPassword } = req.body
+
+  if ((!email && !username) || !code || !newPassword) {
+    return res.status(400).json({
+      message: 'Email or username, code and new password are required',
+    })
   }
 
   const user = await prisma.user.findFirst({
     where: {
-      resetToken: token,
+      ...(email ? { email } : {}),
+      ...(username ? { username } : {}),
+      resetToken: code,
       resetTokenExpires: {
         gt: new Date(),
       },
@@ -167,7 +290,7 @@ export async function resetPassword(req, res) {
   })
 
   if (!user) {
-    return res.status(400).json({ message: 'Invalid or expired reset token' })
+    return res.status(400).json({ message: 'Invalid or expired reset code' })
   }
 
   const hashedPassword = await bcrypt.hash(newPassword, 10)
