@@ -484,20 +484,8 @@ export async function verifyAuthenticatorLogin(req, res) {
 
   const cleanCode = code.replace(/\s/g, '')
 
-  console.log('LOGIN MFA USERNAME:', username)
-console.log('LOGIN MFA TOKEN:', mfaToken)
-console.log('LOGIN CODE FROM FRONTEND:', code)
-console.log('DB USER FOUND:', user?.username)
-console.log('DB TOTP ENABLED:', user?.totpEnabled)
-console.log(
-  'SERVER EXPECTED LOGIN CODE:',
-  user?.totpSecret
-    ? speakeasy.totp({
-        secret: user.totpSecret,
-        encoding: 'base32',
-      })
-    : 'NO SECRET'
-)
+ 
+
 
 const isValid = speakeasy.totp.verify({
   secret: user.totpSecret,
