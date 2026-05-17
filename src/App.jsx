@@ -14,7 +14,7 @@ import ChatPage from './pages/ChatPage'
 import ProtectedRoute from './components/ProtectedRoute'
 import ForgotPasswordPage from './pages/ForgotPasswordPage'
 import ResetPasswordPage from './pages/ResetPasswordPage'
-
+import AuthenticatorSetupPage from './pages/AuthenticatorSetupPage'
 // function App() {
 //   return (
 //      <AuthProvider>
@@ -132,6 +132,7 @@ function App() {
 
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
+          <Route path="/authenticator-setup" element={<AuthenticatorSetupPage />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>

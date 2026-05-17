@@ -4,11 +4,14 @@ import './LoginPage.css'
 import heroImg from '../assets/hero.png'
 import { useAuth } from '../context/AuthContext'
 
+
 function LoginPage() {
   const navigate = useNavigate()
-  const { login, verifyLoginCode } = useAuth()
+  const { login, verifyLoginCode, verifyAuthenticatorLogin } = useAuth()
   const [loading, setLoading] = useState(false)
-
+  
+  const [authenticatorStep, setAuthenticatorStep] = useState(false)
+  const [mfaToken, setMfaToken] = useState('')
 
   const [formData, setFormData] = useState({
   username: '',
@@ -35,7 +38,23 @@ function LoginPage() {
      setError('')
     setMessage('')
 
-    if (!codeStep) {
+    if (authenticatorStep) {
+  if (!formData.code.trim()) {
+    setError('Please enter the authenticator code.')
+    return
+  }
+
+  try {
+    await verifyAuthenticatorLogin(formData.username, formData.code, mfaToken)
+    navigate('/watchlist')
+  } catch (err) {
+    setError(err.message)
+  }
+
+  return
+}
+
+    if (!codeStep ) {
       if (!formData.username.trim() || !formData.password.trim()) {
         setError('Please fill in username and password.')
         return
@@ -67,8 +86,18 @@ function LoginPage() {
     }
 
     try {
-      await verifyLoginCode(formData.username, formData.code)
-      navigate('/watchlist')
+      const data = await verifyLoginCode(formData.username, formData.code)
+
+if (data.requiresAuthenticator) {
+  setMfaToken(data.mfaToken)
+  setAuthenticatorStep(true)
+  setCodeStep(false)
+  setFormData((prev) => ({ ...prev, code: '' }))
+  setMessage('Enter the code from your phone authenticator app.')
+  return
+}
+
+navigate('/watchlist')
     } catch (err) {
       setError(err.message)
     }
@@ -111,7 +140,7 @@ function LoginPage() {
         {message && <p style={{ color: 'lightgreen', textAlign: 'center' }}>{message}</p>}
 
         <form className="auth-form" onSubmit={handleSubmit}>
-          {!codeStep ? (
+          {!codeStep && !authenticatorStep ? (
             <>
               <label htmlFor="username">Username</label>
               <input
@@ -143,7 +172,8 @@ function LoginPage() {
             </>
           ) : (
             <>
-              <label htmlFor="code">Email Verification Code</label>
+              
+              {/* <label htmlFor="code">Email Verification Code</label>
               <input
                 id="code"
                 type="text"
@@ -158,12 +188,35 @@ function LoginPage() {
               <p
               className="resend-code-text"
               onClick={loading ? undefined : handleResendCode}>
-                 {loading ? 'Sending...' : 'Resend Code'}</p>
+                 {loading ? 'Sending...' : 'Resend Code'}</p> */}
+
+              
+              <label htmlFor="code">
+                {authenticatorStep ? 'Authenticator Code' : 'Email Verification Code'}
+                </label>
+                
+              <input
+              id="code"
+              type="text"
+              name="code"
+              placeholder={authenticatorStep ? 'Type the code from your phone app': 'Type the code from your email'}
+              value={formData.code}
+               onChange={handleChange}/>
+
+
+               <button type="submit">Verify</button>
+               {!authenticatorStep && (
+                <p
+                className="resend-code-text"
+                onClick={loading ? undefined : handleResendCode}>
+                  {loading ? 'Sending...' : 'Resend Code'}
+                  </p>
+                )}
             </>
           )}
         </form>
         
-        {!codeStep && (
+        {!codeStep &&  !authenticatorStep && (
   <p className="auth-switch">
     Don&apos;t have an account? <Link to="/register">Register</Link>
   </p>

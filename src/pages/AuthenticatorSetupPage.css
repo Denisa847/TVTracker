@@ -1,0 +1,92 @@
+.authenticator-page {
+  min-height: 100vh;
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.authenticator-box {
+  width: 360px;
+  padding: 30px;
+  background: rgba(22, 10, 30, 0.78);
+  border-radius: 10px;
+  box-shadow: 0 0 25px rgba(0, 0, 0, 0.45);
+  color: white;
+  text-align: center;
+}
+
+.authenticator-box h1 {
+  margin-bottom: 20px;
+  font-size: 30px;
+}
+
+.authenticator-box button {
+  margin-top: 15px;
+  padding: 10px;
+  width: 100%;
+  border: none;
+  border-radius: 4px;
+  background: white;
+  color: black;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.authenticator-box button:hover {
+  opacity: 0.9;
+}
+
+.authenticator-box input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: none;
+  outline: none;
+  border-radius: 4px;
+  margin-top: 15px;
+  font-size: 14px;
+}
+
+.qr-code {
+  margin-top: 20px;
+  width: 190px;
+  height: 190px;
+  background: white;
+  padding: 10px;
+  border-radius: 8px;
+}
+
+.authenticator-info {
+  margin-top: 12px;
+  font-size: 13px;
+  color: #ddd;
+  line-height: 1.4;
+}
+
+.success-message {
+  color: lightgreen;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+.error-message {
+  color: #ff7b7b;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+.back-login-text {
+  margin-top: 12px;
+  text-align: center;
+  color: #ddd;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.back-login-text:hover {
+  color: white;
+  text-decoration: underline;
+}

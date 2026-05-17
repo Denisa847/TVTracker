@@ -83,6 +83,11 @@ model User {
   loginCode        String?
   loginCodeExpires DateTime?
 
+  totpSecret      String?
+totpEnabled     Boolean  @default(false)
+mfaToken        String?
+mfaTokenExpires DateTime?
+
   sessions Session[]
 }
 

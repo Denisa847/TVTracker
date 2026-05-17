@@ -2,6 +2,44 @@ import prisma from '../lib/prisma.js'
 import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
 import { sendResetCode, sendLoginCode } from '../lib/email.js'
+import speakeasy from 'speakeasy'
+import QRCode from 'qrcode'
+import crypto from 'crypto'
+
+async function createLoginSession(user) {
+  const permissions = user.role.permissions.map((p) => p.action)
+
+  const token = jwt.sign(
+    {
+      id: user.id,
+      username: user.username,
+      role: user.role.name,
+      permissions,
+    },
+    process.env.JWT_SECRET,
+    { expiresIn: process.env.JWT_EXPIRES_IN || '1h' }
+  )
+
+  await prisma.session.create({
+    data: {
+      token,
+      userId: user.id,
+      expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+    },
+  })
+
+  return {
+    token,
+    user: {
+      id: user.id,
+      username: user.username,
+      email: user.email,
+      role: user.role.name,
+      permissions,
+    },
+  }
+}
+
 
 export async function login(req, res) {
   const { username, password } = req.body
@@ -129,6 +167,28 @@ export async function verifyLoginCode(req, res) {
     process.env.JWT_SECRET,
     { expiresIn: process.env.JWT_EXPIRES_IN || '1h' }
   )
+
+  if (user.totpEnabled) {
+  const mfaToken = crypto.randomBytes(32).toString('hex')
+  const mfaTokenExpires = new Date(Date.now() + 5 * 60 * 1000)
+
+  await prisma.user.update({
+    where: { id: user.id },
+    data: {
+      loginCode: null,
+      loginCodeExpires: null,
+      mfaToken,
+      mfaTokenExpires,
+    },
+  })
+
+  return res.json({
+    requiresAuthenticator: true,
+    username: user.username,
+    mfaToken,
+    message: 'Authenticator code required',
+  })
+}
 
   await prisma.session.create({
     data: {
@@ -309,4 +369,156 @@ export async function resetPassword(req, res) {
   })
 
   res.json({ message: 'Password reset successfully' })
+}
+
+export async function setupAuthenticator(req, res) {
+  const userId = req.user.id
+
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+  })
+
+  let base32Secret = user?.totpSecret
+
+  if (!base32Secret) {
+    const secret = speakeasy.generateSecret({
+      length: 20,
+    })
+
+    base32Secret = secret.base32
+
+    await prisma.user.update({
+      where: { id: userId },
+      data: {
+        totpSecret: base32Secret,
+        totpEnabled: false,
+      },
+    })
+  }
+
+  const otpauthUrl = speakeasy.otpauthURL({
+    secret: base32Secret,
+    label: `WatchList App:${req.user.username}`,
+    issuer: 'WatchList App',
+    encoding: 'base32',
+  })
+
+  const qrCodeUrl = await QRCode.toDataURL(otpauthUrl)
+
+  res.json({
+    message: 'Authenticator setup created',
+    qrCodeUrl,
+    manualKey: base32Secret,
+  })
+}
+
+export async function enableAuthenticator(req, res) {
+  const { code } = req.body
+  const userId = req.user.id
+
+  if (!code) {
+    return res.status(400).json({ message: 'Authenticator code is required' })
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+  })
+
+  if (!user || !user.totpSecret) {
+    return res.status(400).json({ message: 'Authenticator is not set up' })
+  }
+
+  
+const cleanCode = code.replace(/\s/g, '')
+
+const isValid = speakeasy.totp.verify({
+  secret: user.totpSecret,
+  encoding: 'base32',
+  token: cleanCode,
+  window: 2,
+})
+
+  if (!isValid) {
+    return res.status(400).json({ message: 'Invalid authenticator code' })
+  }
+
+  await prisma.user.update({
+    where: { id: userId },
+    data: {
+      totpEnabled: true,
+    },
+  })
+
+  res.json({ message: 'Authenticator enabled successfully' })
+}
+
+export async function verifyAuthenticatorLogin(req, res) {
+  const { username, code, mfaToken } = req.body
+
+  if (!username || !code || !mfaToken) {
+    return res.status(400).json({
+      message: 'Username, authenticator code and MFA token are required',
+    })
+  }
+
+  const user = await prisma.user.findFirst({
+    where: {
+      username,
+      mfaToken,
+      mfaTokenExpires: {
+        gt: new Date(),
+      },
+    },
+    include: {
+      role: {
+        include: {
+          permissions: true,
+        },
+      },
+    },
+  })
+
+  if (!user || !user.totpSecret || !user.totpEnabled) {
+    return res.status(400).json({ message: 'Invalid or expired MFA session' })
+  }
+
+  const cleanCode = code.replace(/\s/g, '')
+
+  console.log('LOGIN MFA USERNAME:', username)
+console.log('LOGIN MFA TOKEN:', mfaToken)
+console.log('LOGIN CODE FROM FRONTEND:', code)
+console.log('DB USER FOUND:', user?.username)
+console.log('DB TOTP ENABLED:', user?.totpEnabled)
+console.log(
+  'SERVER EXPECTED LOGIN CODE:',
+  user?.totpSecret
+    ? speakeasy.totp({
+        secret: user.totpSecret,
+        encoding: 'base32',
+      })
+    : 'NO SECRET'
+)
+
+const isValid = speakeasy.totp.verify({
+  secret: user.totpSecret,
+  encoding: 'base32',
+  token: cleanCode,
+  window: 2,
+})
+
+  if (!isValid) {
+    return res.status(400).json({ message: 'Invalid authenticator code' })
+  }
+
+  const result = await createLoginSession(user)
+
+  await prisma.user.update({
+    where: { id: user.id },
+    data: {
+      mfaToken: null,
+      mfaTokenExpires: null,
+    },
+  })
+
+  res.json(result)
 }

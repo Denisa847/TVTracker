@@ -55,6 +55,28 @@ const verifyLoginCode = async (username, code) => {
     throw new Error(data.message || 'Invalid or expired login code')
   }
 
+  if (data.token && data.user) {
+    localStorage.setItem('token', data.token)
+    localStorage.setItem('loggedUser', JSON.stringify(data.user))
+    setUser(data.user)
+  }
+
+  return data
+}
+
+const verifyAuthenticatorLogin = async (username, code, mfaToken) => {
+  const response = await fetch(`${API_URL}/auth/verify-authenticator-login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, code, mfaToken }),
+  })
+
+  const data = await response.json().catch(() => ({}))
+
+  if (!response.ok) {
+    throw new Error(data.message || 'Invalid authenticator code')
+  }
+
   localStorage.setItem('token', data.token)
   localStorage.setItem('loggedUser', JSON.stringify(data.user))
   setUser(data.user)
@@ -121,7 +143,7 @@ const resetPassword = async (identifier, code, newPassword) => {
   return data
 }
 
-const logout = async () => {
+  const logout = async () => {
   const token = localStorage.getItem('token')
 
   try {
@@ -177,7 +199,7 @@ const logout = async () => {
   }
 
   return (
-    <AuthContext.Provider value={{ user, login, verifyLoginCode,register, logout, forgotPassword,resetPassword, hasPermission }}>
+    <AuthContext.Provider value={{ user, login, verifyLoginCode, verifyAuthenticatorLogin,register, logout, forgotPassword,resetPassword, hasPermission }}>
       {children}
     </AuthContext.Provider>
   )

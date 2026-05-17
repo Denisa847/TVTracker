@@ -141,12 +141,13 @@ const handleClearFilter = () => {
       {/* <button className="stats-top-btn" onClick={() => navigate('/live-demo')}>
          LIVE DEMO
          </button> */}
+      <button className="stats-top-btn" onClick={() => navigate('/authenticator-setup')}>
+         SETUP AUTHENTICATOR
+         </button>
 
       <button className="stats-top-btn" onClick={() => navigate('/chat')}>
         CHAT
       </button>
-
-
         <button className="stats-top-btn" onClick={() => navigate('/realtime-demo')}>
       STATISTICS DEMO
     </button>
