@@ -13,9 +13,24 @@ const app = express()
 //   credentials: true,
 // }))
 
+// app.use(cors({
+//   origin: (origin, callback) => {
+//     if (!origin || origin.endsWith('.vercel.app')) {
+//       callback(null, true)
+//     } else {
+//       callback(new Error('Not allowed by CORS'))
+//     }
+//   },
+//   credentials: true,
+// }))
+
 app.use(cors({
   origin: (origin, callback) => {
-    if (!origin || origin.endsWith('.vercel.app')) {
+    if (
+      !origin ||
+      origin.endsWith('.vercel.app') ||
+      origin.includes('localhost')
+    ) {
       callback(null, true)
     } else {
       callback(new Error('Not allowed by CORS'))
