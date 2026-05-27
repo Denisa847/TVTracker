@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useWatch } from '../context/WatchContext'
-import './WatchlistPage.css'
+import './WatchListPage.css'
 import heroImg from '../assets/hero.png'
 import { getPreferenceCookie, setPreferenceCookie } from '../utils/cookies'
 import { useAuth } from '../context/AuthContext'
