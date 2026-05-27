@@ -8,14 +8,18 @@ import chatRoutes from './routes/chatRoutes.js'
 
 const app = express()
 
-app.use(cors())
+app.use(cors({
+  origin: process.env.FRONTEND_URL || '*',
+  credentials: true,
+}))
+
 app.use(express.json())
 
 app.get('/', (req, res) => {
   res.json({ message: 'TV Tracker API is running' })
 })
 
-//added for frontend
+
 app.get('/api/health', (req, res) => {
   res.json({ ok: true, message: 'Server is healthy' })
 })
@@ -24,5 +28,7 @@ app.use('/api/watch-items', watchItemsRoutes)
 app.use('/api/realtime-generator', realtimeGeneratorRoutes)
 app.use('/api/auth', authRoutes)
 app.use('/api/chat', chatRoutes)
+
+
 
 export default app
