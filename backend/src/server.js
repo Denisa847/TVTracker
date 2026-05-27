@@ -1,5 +1,4 @@
-import https from 'https'
-import fs from 'fs'
+import http from 'http'
 import app from './app.js'
 import { Server } from 'socket.io'
 import { connectMongo } from './lib/mongo.js'
@@ -8,16 +7,11 @@ import { setIo } from './lib/socket.js'
 
 connectMongo()
 
-const httpsOptions = {
-  key: fs.readFileSync('./cert/key.pem'),
-  cert: fs.readFileSync('./cert/cert.pem'),
-}
-
-export const httpServer = https.createServer(httpsOptions, app)
+export const httpServer = http.createServer(app)
 
 export const io = new Server(httpServer, {
   cors: {
-    origin: '*',
+    origin: process.env.FRONTEND_URL || '*',
     methods: ['GET', 'POST', 'PUT', 'DELETE'],
   },
 })
@@ -40,8 +34,7 @@ io.on('connection', (socket) => {
     }
   })
 
-
-   socket.on('disconnect', () => {
+  socket.on('disconnect', () => {
     console.log('User disconnected:', socket.id)
   })
 })

@@ -1,8 +1,8 @@
-import { httpServer } from './server.js'
 import 'dotenv/config'
+import { httpServer } from './server.js'
 
-const PORT = 3001
+const PORT = process.env.PORT || 3001
 
-httpServer.listen(PORT, '0.0.0.0',() => {
-  console.log(`Server running on https://0.0.0.0:${PORT}`)
+httpServer.listen(PORT, '0.0.0.0', () => {
+  console.log(`Server running on http://0.0.0.0:${PORT}`)
 })

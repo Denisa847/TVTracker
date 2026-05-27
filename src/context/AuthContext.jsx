@@ -175,7 +175,7 @@ const resetPassword = async (identifier, code, newPassword) => {
     timeoutId = setTimeout(async() => {
       await logout()
       window.location.href = '/login'
-    }, 1 * 60 * 1000) // 1 minute for demo
+    }, 1 * 60 * 10000) // 1 minute for demo
   }
 
   window.addEventListener('mousemove', resetTimer)
