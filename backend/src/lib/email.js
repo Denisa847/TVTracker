@@ -49,36 +49,35 @@
 //     text: `Your login verification code is: ${code}. It expires in 10 minutes.`,
 //   })
 // }
-import nodemailer from 'nodemailer'
-
-const transporter = nodemailer.createTransport({
-  host: 'smtp-relay.brevo.com',
-  port: 465,
-  secure: true,
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.BREVO_SMTP_KEY,
-  },
-})
 
 export async function sendResetCode(email, code) {
-  console.log('Sending reset code to:', email, 'from:', process.env.EMAIL_USER)
-  const result = await transporter.sendMail({
-    from: process.env.EMAIL_FROM,
-    to: email,
-    subject: 'Password Reset Code',
-    text: `Your password reset code is: ${code}. It expires in 15 minutes.`,
+  await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: {
+      'api-key': process.env.BREVO_API_KEY,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      sender: { email: process.env.EMAIL_FROM, name: 'TV Tracker' },
+      to: [{ email }],
+      subject: 'Password Reset Code',
+      textContent: `Your password reset code is: ${code}. It expires in 15 minutes.`,
+    }),
   })
-  console.log('Email sent:', result)
 }
 
 export async function sendLoginCode(email, code) {
-  console.log('Sending login code to:', email, 'from:', process.env.EMAIL_USER)
-  const result = await transporter.sendMail({
-    from: process.env.EMAIL_FROM,
-    to: email,
-    subject: 'Login Verification Code',
-    text: `Your login verification code is: ${code}. It expires in 10 minutes.`,
+  await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: {
+      'api-key': process.env.BREVO_API_KEY,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      sender: { email: process.env.EMAIL_FROM, name: 'TV Tracker' },
+      to: [{ email }],
+      subject: 'Login Verification Code',
+      textContent: `Your login verification code is: ${code}. It expires in 10 minutes.`,
+    }),
   })
-  console.log('Email sent:', result)
 }
