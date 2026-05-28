@@ -45,13 +45,12 @@ function RegisterPage() {
       return
     }
 
-     try {
-      await register(formData.username, formData.email, formData.password)
-      await login(formData.username, formData.password)
-      navigate('/watchlist')
-    } catch (err) {
-      setError(err.message)
-    }
+    try {
+  await register(formData.username.trim(), formData.email.trim(), formData.password)
+  navigate('/login')
+} catch (err) {
+  setError(err.message)
+}
   }
 
   return (

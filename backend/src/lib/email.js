@@ -1,16 +1,40 @@
-import nodemailer from 'nodemailer'
+// import nodemailer from 'nodemailer'
 
-const transporter = nodemailer.createTransport({
-  service: 'gmail',
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
-  },
-})
+// const transporter = nodemailer.createTransport({
+//   service: 'gmail',
+//   auth: {
+//     user: process.env.EMAIL_USER,
+//     pass: process.env.EMAIL_PASS,
+//   },
+// })
+
+// export async function sendResetCode(email, code) {
+//   await transporter.sendMail({
+//     from: process.env.EMAIL_USER,
+//     to: email,
+//     subject: 'Password Reset Code',
+//     text: `Your password reset code is: ${code}. It expires in 15 minutes.`,
+//   })
+// }
+
+// export async function sendLoginCode(email, code) {
+//   await transporter.sendMail({
+//     from: process.env.EMAIL_USER,
+//     to: email,
+//     subject: 'Login Verification Code',
+//     text: `Your login verification code is: ${code}. It expires in 10 minutes.`,
+//   })
+// }
+
+import { Resend } from 'resend'
+
+const resend = new Resend(process.env.RESEND_API_KEY)
+
+const FROM_EMAIL = process.env.EMAIL_FROM || 'onboarding@resend.dev'
 
 export async function sendResetCode(email, code) {
-  await transporter.sendMail({
-    from: process.env.EMAIL_USER,
+  await resend.emails.send({
+    from: FROM_EMAIL,
     to: email,
     subject: 'Password Reset Code',
     text: `Your password reset code is: ${code}. It expires in 15 minutes.`,
@@ -18,8 +42,8 @@ export async function sendResetCode(email, code) {
 }
 
 export async function sendLoginCode(email, code) {
-  await transporter.sendMail({
-    from: process.env.EMAIL_USER,
+  await resend.emails.send({
+    from: FROM_EMAIL,
     to: email,
     subject: 'Login Verification Code',
     text: `Your login verification code is: ${code}. It expires in 10 minutes.`,

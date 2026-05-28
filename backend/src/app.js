@@ -29,13 +29,15 @@ app.use(cors({
     if (
       !origin ||
       origin.endsWith('.vercel.app') ||
-      origin.includes('localhost')
+      origin.includes('localhost') ||
+      origin.includes('192.168.')
     ) {
       callback(null, true)
     } else {
       callback(new Error('Not allowed by CORS'))
     }
   },
+
   credentials: true,
 }))
 
