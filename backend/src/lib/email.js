@@ -67,7 +67,8 @@ export async function sendResetCode(email, code) {
 }
 
 export async function sendLoginCode(email, code) {
-  await fetch('https://api.brevo.com/v3/smtp/email', {
+  console.log('Attempting to send login code to:', email)
+  const response = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
     headers: {
       'api-key': process.env.BREVO_API_KEY,
@@ -80,4 +81,6 @@ export async function sendLoginCode(email, code) {
       textContent: `Your login verification code is: ${code}. It expires in 10 minutes.`,
     }),
   })
+  const data = await response.json()
+  console.log('Brevo response:', JSON.stringify(data))
 }
